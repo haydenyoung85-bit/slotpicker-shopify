@@ -2,7 +2,7 @@
 
 name = "SlotPicker: Pickup & Delivery"
 client_id = "YOUR_SHOPIFY_API_KEY"
-application_url = "https://slotpicker.vercel.app"
+application_url = "https://slotpicker-shopify.vercel.app"
 embedded = true
 handle = "slotpicker-pickup-delivery"
 
@@ -11,7 +11,7 @@ scopes = "read_orders,write_orders,read_locations"
 
 [auth]
 redirect_urls = [
-  "https://slotpicker.vercel.app/api/auth/callback"
+  "https://slotpicker-shopify.vercel.app/api/auth/callback"
 ]
 
 [webhooks]
