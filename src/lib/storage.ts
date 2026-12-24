@@ -58,6 +58,14 @@ function redisClient(): Redis | null {
   return new Redis({ url, token });
 }
 
+// Namespace every Redis key so this app can safely share an Upstash database
+// with other apps (e.g. mcv:, pp:, funnel:, hocc: keys).
+const REDIS_PREFIX = "slotpicker:";
+
+function rk(key: string): string {
+  return `${REDIS_PREFIX}${key}`;
+}
+
 export function isDemoShop(shop: string): boolean {
   return shop === DEMO_SHOP || shop === "demo" || !process.env.SHOPIFY_API_KEY;
 }
@@ -131,14 +139,14 @@ export function defaultConfig(shop: string): ShopConfig {
 
 export async function getAccessToken(shop: string): Promise<string | null> {
   const redis = redisClient();
-  if (redis) return (await redis.get<string>(`shop:${shop}:token`)) ?? null;
+  if (redis) return (await redis.get<string>(rk(`shop:${shop}:token`))) ?? null;
   return memory().tokens.get(shop) ?? null;
 }
 
 export async function setAccessToken(shop: string, token: string): Promise<void> {
   const redis = redisClient();
   if (redis) {
-    await redis.set(`shop:${shop}:token`, token);
+    await redis.set(rk(`shop:${shop}:token`), token);
     return;
   }
   memory().tokens.set(shop, token);
@@ -147,7 +155,7 @@ export async function setAccessToken(shop: string, token: string): Promise<void>
 export async function deleteAccessToken(shop: string): Promise<void> {
   const redis = redisClient();
   if (redis) {
-    await redis.del(`shop:${shop}:token`);
+    await redis.del(rk(`shop:${shop}:token`));
     return;
   }
   memory().tokens.delete(shop);
@@ -156,10 +164,10 @@ export async function deleteAccessToken(shop: string): Promise<void> {
 export async function getConfig(shop: string): Promise<ShopConfig> {
   const redis = redisClient();
   if (redis) {
-    const stored = await redis.get<ShopConfig>(`shop:${shop}:config`);
+    const stored = await redis.get<ShopConfig>(rk(`shop:${shop}:config`));
     if (stored) return stored;
     const created = defaultConfig(shop);
-    await redis.set(`shop:${shop}:config`, created);
+    await redis.set(rk(`shop:${shop}:config`), created);
     return created;
   }
   const stored = memory().configs.get(shop);
@@ -172,7 +180,7 @@ export async function getConfig(shop: string): Promise<ShopConfig> {
 export async function saveConfig(config: ShopConfig): Promise<void> {
   const redis = redisClient();
   if (redis) {
-    await redis.set(`shop:${config.shop}:config`, config);
+    await redis.set(rk(`shop:${config.shop}:config`), config);
     return;
   }
   memory().configs.set(config.shop, config);
@@ -181,7 +189,7 @@ export async function saveConfig(config: ShopConfig): Promise<void> {
 export async function listBookings(shop: string): Promise<Booking[]> {
   const redis = redisClient();
   if (redis) {
-    return (await redis.get<Booking[]>(`shop:${shop}:bookings`)) ?? [];
+    return (await redis.get<Booking[]>(rk(`shop:${shop}:bookings`))) ?? [];
   }
   return memory().bookings.get(shop) ?? [];
 }
@@ -189,7 +197,7 @@ export async function listBookings(shop: string): Promise<Booking[]> {
 async function writeBookings(shop: string, bookings: Booking[]): Promise<void> {
   const redis = redisClient();
   if (redis) {
-    await redis.set(`shop:${shop}:bookings`, bookings);
+    await redis.set(rk(`shop:${shop}:bookings`), bookings);
     return;
   }
   memory().bookings.set(shop, bookings);
@@ -209,7 +217,7 @@ export async function getSlotCount(
 ): Promise<number> {
   const key = slotCountKey(shop, method, date, time, locationId);
   const redis = redisClient();
-  if (redis) return Number((await redis.get<number>(key)) ?? 0);
+  if (redis) return Number((await redis.get<number>(rk(key))) ?? 0);
   return memory().slotCounts.get(key) ?? 0;
 }
 
@@ -240,8 +248,8 @@ async function changeSlotCount(
   const key = slotCountKey(shop, method, date, time, locationId);
   const redis = redisClient();
   if (redis) {
-    const next = await redis.incrby(key, delta);
-    if (next < 0) await redis.set(key, 0);
+    const next = await redis.incrby(rk(key), delta);
+    if (next < 0) await redis.set(rk(key), 0);
     return;
   }
   const current = memory().slotCounts.get(key) ?? 0;
@@ -250,15 +258,15 @@ async function changeSlotCount(
 
 export async function getMonthlyCount(shop: string, month: string): Promise<number> {
   const redis = redisClient();
-  if (redis) return Number((await redis.get<number>(`shop:${shop}:month:${month}`)) ?? 0);
+  if (redis) return Number((await redis.get<number>(rk(`shop:${shop}:month:${month}`))) ?? 0);
   return memory().monthlyCounts.get(`${shop}:${month}`) ?? 0;
 }
 
 async function changeMonthlyCount(shop: string, month: string, delta: number) {
   const redis = redisClient();
   if (redis) {
-    const next = await redis.incrby(`shop:${shop}:month:${month}`, delta);
-    if (next < 0) await redis.set(`shop:${shop}:month:${month}`, 0);
+    const next = await redis.incrby(rk(`shop:${shop}:month:${month}`), delta);
+    if (next < 0) await redis.set(rk(`shop:${shop}:month:${month}`), 0);
     return;
   }
   const key = `${shop}:${month}`;
@@ -308,7 +316,7 @@ export async function cancelBooking(shop: string, orderId: string): Promise<Book
 export async function rememberWebhook(id: string): Promise<boolean> {
   const redis = redisClient();
   if (redis) {
-    const result = await redis.set(`webhook:${id}`, "1", { nx: true, ex: 60 * 60 * 24 * 7 });
+    const result = await redis.set(rk(`webhook:${id}`), "1", { nx: true, ex: 60 * 60 * 24 * 7 });
     return result === "OK";
   }
   if (memory().webhookIds.has(id)) return false;
@@ -329,7 +337,7 @@ export async function redactShop(shop: string): Promise<void> {
         `shop:${shop}:month:${booking.date.slice(0, 7)}`,
       ]),
     ];
-    if (keys.length) await redis.del(...keys);
+    if (keys.length) await redis.del(...keys.map(rk));
     return;
   }
   memory().tokens.delete(shop);
