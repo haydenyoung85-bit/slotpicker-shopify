@@ -1,0 +1,45 @@
+<div
+  class="slotpicker-root"
+  data-slotpicker
+  data-shop="{{ shop.permanent_domain }}"
+  data-api-base="{{ block.settings.api_base_url | escape }}"
+  data-heading="{{ block.settings.heading | escape }}"
+  data-accent="{{ block.settings.accent_color | escape }}"
+  data-required="{% if block.settings.required %}true{% else %}false{% endif %}"
+  {{ block.shopify_attributes }}
+></div>
+
+{% schema %}
+{
+  "name": "SlotPicker",
+  "target": "section",
+  "javascript": "slotpicker.js",
+  "stylesheet": "slotpicker.css",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Choose pickup or local delivery"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#008060"
+    },
+    {
+      "type": "text",
+      "id": "api_base_url",
+      "label": "SlotPicker API base URL",
+      "info": "Your deployed app URL, for example https://your-app.vercel.app"
+    },
+    {
+      "type": "checkbox",
+      "id": "required",
+      "label": "Require a slot before checkout",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

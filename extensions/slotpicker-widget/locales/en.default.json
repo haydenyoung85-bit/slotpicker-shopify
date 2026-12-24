@@ -1,0 +1,9 @@
+{
+  "slotpicker": {
+    "heading": "Choose pickup or local delivery",
+    "pickup": "Store Pickup",
+    "delivery": "Local Delivery",
+    "save": "Save selection",
+    "required": "Please choose a pickup or delivery slot before checkout."
+  }
+}

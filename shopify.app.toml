@@ -1,0 +1,32 @@
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration
+
+name = "SlotPicker: Pickup & Delivery"
+client_id = "YOUR_SHOPIFY_API_KEY"
+application_url = "https://slotpicker.vercel.app"
+embedded = true
+handle = "slotpicker-pickup-delivery"
+
+[access_scopes]
+scopes = "read_orders,write_orders,read_locations"
+
+[auth]
+redirect_urls = [
+  "https://slotpicker.vercel.app/api/auth/callback"
+]
+
+[webhooks]
+api_version = "2026-01"
+
+  [[webhooks.subscriptions]]
+  topics = [ "orders/create", "orders/cancelled", "app/uninstalled" ]
+  uri = "/api/webhooks"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+  uri = "/api/webhooks"
+
+[pos]
+embedded = false
+
+[build]
+automatically_update_urls_on_dev = true
