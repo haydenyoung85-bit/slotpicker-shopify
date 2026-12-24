@@ -1,0 +1,56 @@
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+
+export default function PrivacyPage() {
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-3xl px-4 py-12 text-[#202223]">
+        <h1 className="text-3xl font-semibold">Privacy Policy</h1>
+        <p className="mt-4 text-sm text-[#6d7175]">Last updated: December 24, 2026</p>
+        <div className="mt-6 space-y-4 text-sm leading-6 text-[#6d7175]">
+          <p>
+            SlotPicker: Pickup & Delivery (“SlotPicker”) is provided by Deploy Vet. This policy
+            explains how we collect and use data when a merchant installs the app on a Shopify
+            store.
+          </p>
+          <h2 className="text-lg font-semibold text-[#202223]">Data we process</h2>
+          <p>
+            We store shop configuration, pickup locations, operating hours, blackout dates, widget
+            appearance, OAuth access tokens, slot bookings, and monthly order counts. When a
+            shopper selects a slot, the storefront widget writes cart attributes such as Delivery
+            Method, Delivery Date, Delivery Time, Pickup Location, and Delivery ZIP. After
+            checkout, we read those order attributes from the orders/create webhook so the
+            merchant dashboard can show the schedule.
+          </p>
+          <h2 className="text-lg font-semibold text-[#202223]">How we use data</h2>
+          <p>
+            Data is used only to operate pickup and delivery scheduling, enforce plan limits,
+            display upcoming orders, and provide support. We do not sell merchant or customer
+            data.
+          </p>
+          <h2 className="text-lg font-semibold text-[#202223]">GDPR and CCPA</h2>
+          <p>
+            We honor Shopify mandatory compliance webhooks: customers/data_request,
+            customers/redact, and shop/redact. Customer names stored on bookings are removed when
+            a redact request is received. Shop records and tokens are deleted on shop/redact or
+            uninstall as applicable.
+          </p>
+          <h2 className="text-lg font-semibold text-[#202223]">Retention</h2>
+          <p>
+            Shop configuration and bookings are retained while the app is installed. After
+            uninstall, access tokens are deleted. Remaining shop data is deleted when Shopify
+            sends shop/redact, or earlier on request.
+          </p>
+          <h2 className="text-lg font-semibold text-[#202223]">Contact</h2>
+          <p>
+            Privacy questions:{" "}
+            <a className="text-[#008060]" href="mailto:support@deployvet.com">
+              support@deployvet.com
+            </a>
+          </p>
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
