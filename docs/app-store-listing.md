@@ -19,7 +19,7 @@ Shoppers pick Store Pickup or Local Delivery, choose a date, and select an open 
 
 Merchants manage hours, lead time, same-day cutoffs, blackout dates, pickup locations, and slot capacity from a clean embedded admin. Upcoming orders are grouped by date and time so the kitchen, counter, or driver knows what is due next.
 
-The app uses an Online Store 2.0 Theme App Extension. There are no legacy ScriptTags.
+The app uses an Online Store 2.0 Theme App Extension app embed and cart block so the picker can appear on the Dawn cart page and cart drawer.
 
 ### Who it is for
 - Bakeries and cake shops
@@ -46,7 +46,7 @@ Billing is handled by Shopify Managed Pricing.
 2. In the embedded app, open Pickup and confirm hours, slot length, lead time, cutoff, blackout dates, and locations can be saved.
 3. Open Local Delivery, add ZIP codes such as `74501, 74502`, and save.
 4. Open Appearance and confirm the live widget preview can switch Pickup/Delivery, pick a date, and select a time.
-5. In Online Store → Themes → Customize, add the SlotPicker app block to the cart template. Set the API base URL to the deployed app URL.
+5. In the embedded app, click Install / repair storefront widget. If prompted, enable the SlotPicker app embed and save the theme.
 6. On the storefront cart, choose a slot and confirm cart attributes: Delivery Method, Delivery Date, Delivery Time, Pickup Location.
 7. Place a test order and confirm it appears on the Overview schedule.
 8. Cancel the order and confirm the slot count decreases.

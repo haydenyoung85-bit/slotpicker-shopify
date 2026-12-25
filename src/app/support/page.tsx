@@ -18,11 +18,10 @@ export default function SupportPage() {
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-[#6d7175]">
           <li>Install SlotPicker and open the app in Shopify Admin.</li>
           <li>Configure pickup hours, delivery ZIPs, and blackout dates, then click Save.</li>
-          <li>Go to Online Store → Themes → Customize.</li>
-          <li>Open the cart template, or the page where shoppers review their order.</li>
-          <li>Click Add block / Add section and choose Apps → SlotPicker.</li>
-          <li>Set the SlotPicker API base URL to your deployed app URL.</li>
-          <li>Save the theme, add a product to the cart, and choose a slot.</li>
+          <li>In the SlotPicker admin, click Install / repair storefront widget.</li>
+          <li>If Shopify requires a theme app embed, click Enable app embed and save the theme.</li>
+          <li>Optionally add the SlotPicker cart block on the cart template.</li>
+          <li>Add a product to the cart, choose a pickup or delivery slot, and save.</li>
           <li>Confirm the cart attributes appear before checkout.</li>
         </ol>
 
@@ -31,7 +30,8 @@ export default function SupportPage() {
           <p>
             <strong className="text-[#202223]">Does SlotPicker work with Online Store 2.0?</strong>
             <br />
-            Yes. The widget is a Theme App Extension app block. ScriptTags are not used.
+            Yes. SlotPicker ships a Theme App Extension app embed and cart block. After install, the
+            admin can also register the storefront widget script when the shop allows it.
           </p>
           <p>
             <strong className="text-[#202223]">Can I try it without a store?</strong>

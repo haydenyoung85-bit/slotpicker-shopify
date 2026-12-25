@@ -1,32 +1,65 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-function shopFromRequest(request: NextRequest): string | null {
-  const shop = request.nextUrl.searchParams.get("shop");
-  if (shop && /^[a-zA-Z0-9][a-zA-Z0-9-]*\.myshopify\.com$/.test(shop)) {
-    return shop;
+function shopFromValue(value: string | null): string | null {
+  if (value && /^[a-zA-Z0-9][a-zA-Z0-9-]*\.myshopify\.com$/.test(value)) {
+    return value;
   }
   return null;
 }
 
+function isEmbeddedAdminLaunch(request: NextRequest): boolean {
+  const shop = shopFromValue(request.nextUrl.searchParams.get("shop"));
+  if (!shop) return false;
+  return Boolean(
+    request.nextUrl.searchParams.get("host") ||
+      request.nextUrl.searchParams.get("embedded") === "1",
+  );
+}
+
+function embeddedFrameAncestors(shop: string | null): string {
+  if (shop) {
+    return `frame-ancestors https://${shop} https://admin.shopify.com;`;
+  }
+  return "frame-ancestors https://admin.shopify.com;";
+}
+
+function applyCors(response: NextResponse) {
+  response.headers.set("Access-Control-Allow-Origin", "*");
+  response.headers.set("Access-Control-Allow-Methods", "GET, OPTIONS");
+  response.headers.set("Access-Control-Allow-Headers", "Content-Type");
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const shop = shopFromRequest(request);
+  const shop = shopFromValue(request.nextUrl.searchParams.get("shop"));
+  const embeddedLaunch = isEmbeddedAdminLaunch(request);
   const isEmbeddedRoute =
+    pathname === "/" ||
     pathname === "/app" ||
     pathname.startsWith("/app/") ||
     pathname.startsWith("/api/admin") ||
     pathname.startsWith("/api/auth");
+  const isStorefrontApi = pathname.startsWith("/api/storefront");
 
   const response = NextResponse.next();
+  response.headers.delete("X-Frame-Options");
 
-  if (isEmbeddedRoute && shop) {
+  if (isStorefrontApi) {
+    applyCors(response);
+    return response;
+  }
+
+  if (isEmbeddedRoute && (shop || embeddedLaunch || pathname !== "/")) {
     response.headers.set(
       "Content-Security-Policy",
-      `frame-ancestors https://${shop} https://admin.shopify.com;`,
+      embeddedFrameAncestors(shop),
     );
-  } else if (!isEmbeddedRoute) {
-    response.headers.set("X-Frame-Options", "SAMEORIGIN");
+    return response;
+  }
+
+  if (pathname === "/" && !shop) {
+    response.headers.set("Content-Security-Policy", "frame-ancestors 'none';");
   }
 
   return response;

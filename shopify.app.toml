@@ -7,7 +7,7 @@ embedded = true
 handle = "slotpicker-pickup-delivery"
 
 [access_scopes]
-scopes = "read_orders,write_orders,read_locations"
+scopes = "read_orders,write_orders,read_locations,read_script_tags,write_script_tags"
 
 [auth]
 redirect_urls = [

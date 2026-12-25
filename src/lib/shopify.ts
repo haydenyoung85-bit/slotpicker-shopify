@@ -1,16 +1,19 @@
+import { themeCartBlockEditorUrl, themeEmbedEditorUrl, widgetScriptUrl } from "./embed";
 import { planFromSubscriptions } from "./plans";
 import { getAccessToken } from "./storage";
 import type { PlanId, PickupLocation } from "./types";
 
 const API_VERSION = "2026-01";
 
-export async function shopifyGraphql<T>(
+type GraphqlError = { message?: string };
+
+export async function shopifyGraphqlResult<T>(
   shop: string,
   query: string,
   variables?: Record<string, unknown>,
-): Promise<T | null> {
+): Promise<{ data: T | null; errors: string[]; status: number }> {
   const token = await getAccessToken(shop);
-  if (!token) return null;
+  if (!token) return { data: null, errors: ["Missing access token"], status: 401 };
 
   const response = await fetch(`https://${shop}/admin/api/${API_VERSION}/graphql.json`, {
     method: "POST",
@@ -21,9 +24,22 @@ export async function shopifyGraphql<T>(
     body: JSON.stringify({ query, variables }),
   });
 
-  if (!response.ok) return null;
-  const json = (await response.json()) as { data?: T };
-  return json.data ?? null;
+  if (!response.ok) {
+    return { data: null, errors: [`Shopify API ${response.status}`], status: response.status };
+  }
+
+  const json = (await response.json()) as { data?: T; errors?: GraphqlError[] };
+  const errors = (json.errors ?? []).map((error) => error.message || "GraphQL error");
+  return { data: json.data ?? null, errors, status: response.status };
+}
+
+export async function shopifyGraphql<T>(
+  shop: string,
+  query: string,
+  variables?: Record<string, unknown>,
+): Promise<T | null> {
+  const result = await shopifyGraphqlResult<T>(shop, query, variables);
+  return result.data;
 }
 
 export async function getActivePlan(shop: string): Promise<PlanId> {
@@ -95,4 +111,117 @@ export function appHandle(): string {
 export function managedPricingUrl(shop: string): string {
   const store = shop.replace(".myshopify.com", "");
   return `https://admin.shopify.com/store/${store}/charges/${appHandle()}/pricing_plans`;
+}
+
+export function appBaseUrl(): string {
+  return (process.env.SHOPIFY_APP_URL || "https://slotpicker-shopify.vercel.app").replace(/\/$/, "");
+}
+
+export type WidgetInstallStatus = {
+  scriptTagInstalled: boolean;
+  scriptTagId: string | null;
+  scriptTagSrc: string;
+  scriptTagBlocked: boolean;
+  scriptTagError: string | null;
+  embedEditorUrl: string;
+  cartBlockEditorUrl: string;
+};
+
+function scriptSrcMatches(src: string | undefined, expected: string): boolean {
+  if (!src) return false;
+  try {
+    const actual = new URL(src);
+    const target = new URL(expected);
+    return actual.origin === target.origin && actual.pathname === target.pathname;
+  } catch {
+    return src.split("?")[0] === expected.split("?")[0];
+  }
+}
+
+export async function getWidgetInstallStatus(shop: string): Promise<WidgetInstallStatus> {
+  const apiKey = process.env.SHOPIFY_API_KEY || "";
+  const scriptTagSrc = widgetScriptUrl(appBaseUrl());
+  const base: WidgetInstallStatus = {
+    scriptTagInstalled: false,
+    scriptTagId: null,
+    scriptTagSrc,
+    scriptTagBlocked: false,
+    scriptTagError: null,
+    embedEditorUrl: themeEmbedEditorUrl(shop, apiKey),
+    cartBlockEditorUrl: themeCartBlockEditorUrl(shop, apiKey),
+  };
+
+  const listed = await shopifyGraphqlResult<{
+    scriptTags?: { nodes?: Array<{ id: string; src?: string }> };
+  }>(
+    shop,
+    `query SlotPickerScriptTags {
+      scriptTags(first: 25) {
+        nodes { id src }
+      }
+    }`,
+  );
+
+  if (listed.errors.length) {
+    base.scriptTagError = listed.errors.join(" ");
+    return base;
+  }
+
+  const match = (listed.data?.scriptTags?.nodes ?? []).find((node) =>
+    scriptSrcMatches(node.src, scriptTagSrc),
+  );
+  if (match) {
+    base.scriptTagInstalled = true;
+    base.scriptTagId = match.id;
+  }
+  return base;
+}
+
+export async function ensureStorefrontWidget(shop: string): Promise<WidgetInstallStatus> {
+  const status = await getWidgetInstallStatus(shop);
+  if (status.scriptTagInstalled) return status;
+
+  const created = await shopifyGraphqlResult<{
+    scriptTagCreate?: {
+      scriptTag?: { id?: string; src?: string } | null;
+      userErrors?: Array<{ field?: string[] | null; message?: string }>;
+    };
+  }>(
+    shop,
+    `mutation ScriptTagCreate($input: ScriptTagInput!) {
+      scriptTagCreate(input: $input) {
+        scriptTag { id src displayScope cache }
+        userErrors { field message }
+      }
+    }`,
+    {
+      input: {
+        src: status.scriptTagSrc,
+        displayScope: "ONLINE_STORE",
+        cache: false,
+      },
+    },
+  );
+
+  const userErrors = created.data?.scriptTagCreate?.userErrors ?? [];
+  const messages = [
+    ...created.errors,
+    ...userErrors.map((error) => error.message || "Script tag error"),
+  ].filter(Boolean);
+
+  if (created.data?.scriptTagCreate?.scriptTag?.id) {
+    return {
+      ...status,
+      scriptTagInstalled: true,
+      scriptTagId: created.data.scriptTagCreate.scriptTag.id,
+      scriptTagError: null,
+    };
+  }
+
+  const combined = messages.join(" ") || "Could not register the storefront widget script.";
+  return {
+    ...status,
+    scriptTagBlocked: /theme app extension|script tags/i.test(combined),
+    scriptTagError: combined,
+  };
 }

@@ -17,7 +17,9 @@ export async function GET(request: Request) {
 
   const state = randomBytes(16).toString("hex");
   const redirectUri = `${appUrl}/api/auth/callback`;
-  const scopes = process.env.SHOPIFY_SCOPES || "read_orders,write_orders,read_locations";
+  const scopes =
+    process.env.SHOPIFY_SCOPES ||
+    "read_orders,write_orders,read_locations,read_script_tags,write_script_tags";
   const installUrl = new URL(`https://${shop}/admin/oauth/authorize`);
   installUrl.searchParams.set("client_id", apiKey);
   installUrl.searchParams.set("scope", scopes);

@@ -1,6 +1,14 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { EmbeddedAppHome } from "@/components/EmbeddedAppHome";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { StorefrontPreview } from "@/components/StorefrontPreview";
+import {
+  firstParam,
+  isEmbeddedAdminLaunch,
+  isInstallLaunch,
+  shopFromValue,
+} from "@/lib/embed";
 
 const plans = [
   {
@@ -20,7 +28,9 @@ const plans = [
   },
 ];
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+function MarketingHome() {
   return (
     <>
       <SiteHeader />
@@ -90,7 +100,7 @@ export default function HomePage() {
                 </tr>
                 <tr className="border-b border-[#e1e3e5]">
                   <td className="py-3">Theme integration</td>
-                  <td>Online Store 2.0 app block</td>
+                  <td>Online Store 2.0 app embed and cart block</td>
                   <td>Legacy scripts on older setups</td>
                 </tr>
                 <tr>
@@ -106,4 +116,28 @@ export default function HomePage() {
       <SiteFooter />
     </>
   );
+}
+
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    shop?: string | string[];
+    host?: string | string[];
+    embedded?: string | string[];
+    hmac?: string | string[];
+  }>;
+}) {
+  const params = await searchParams;
+  const shop = shopFromValue(firstParam(params.shop));
+
+  if (shop && isInstallLaunch(params)) {
+    redirect(`/api/auth?shop=${encodeURIComponent(shop)}`);
+  }
+
+  if (shop && isEmbeddedAdminLaunch(params)) {
+    return <EmbeddedAppHome shop={shop} />;
+  }
+
+  return <MarketingHome />;
 }
