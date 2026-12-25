@@ -1,6 +1,6 @@
 import { themeCartBlockEditorUrl, themeEmbedEditorUrl, widgetScriptUrl } from "./embed";
 import { planFromSubscriptions } from "./plans";
-import { getAccessToken } from "./storage";
+import { getAccessToken, setAccessToken } from "./storage";
 import type { PlanId, PickupLocation } from "./types";
 
 const API_VERSION = "2026-01";
@@ -40,6 +40,56 @@ export async function shopifyGraphql<T>(
 ): Promise<T | null> {
   const result = await shopifyGraphqlResult<T>(shop, query, variables);
   return result.data;
+}
+
+export async function exchangeSessionTokenForOfflineToken(
+  shop: string,
+  sessionToken: string,
+): Promise<string | null> {
+  const clientId = process.env.SHOPIFY_API_KEY;
+  const clientSecret = process.env.SHOPIFY_API_SECRET;
+  if (!clientId || !clientSecret) return null;
+
+  const body = new URLSearchParams({
+    client_id: clientId,
+    client_secret: clientSecret,
+    grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+    subject_token: sessionToken,
+    subject_token_type: "urn:ietf:params:oauth:token-type:id_token",
+    requested_token_type: "urn:shopify:params:oauth:token-type:offline-access-token",
+  });
+
+  const response = await fetch(`https://${shop}/admin/oauth/access_token`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Accept: "application/json",
+    },
+    body,
+  });
+
+  if (!response.ok) return null;
+  const json = (await response.json()) as { access_token?: string };
+  return json.access_token ?? null;
+}
+
+export async function ensureOfflineAccessToken(
+  shop: string,
+  sessionToken: string,
+): Promise<string | null> {
+  const existing = await getAccessToken(shop);
+  if (existing) return existing;
+
+  const exchanged = await exchangeSessionTokenForOfflineToken(shop, sessionToken);
+  if (!exchanged) return null;
+
+  await setAccessToken(shop, exchanged);
+  try {
+    await ensureStorefrontWidget(shop);
+  } catch {
+    // Dashboard repair can retry widget registration after the token is stored.
+  }
+  return exchanged;
 }
 
 export async function getActivePlan(shop: string): Promise<PlanId> {

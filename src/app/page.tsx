@@ -126,6 +126,7 @@ export default async function HomePage({
     host?: string | string[];
     embedded?: string | string[];
     hmac?: string | string[];
+    id_token?: string | string[];
   }>;
 }) {
   const params = await searchParams;
@@ -136,7 +137,7 @@ export default async function HomePage({
   }
 
   if (shop && isEmbeddedAdminLaunch(params)) {
-    return <EmbeddedAppHome shop={shop} />;
+    return <EmbeddedAppHome shop={shop} idToken={firstParam(params.id_token)} />;
   }
 
   return <MarketingHome />;

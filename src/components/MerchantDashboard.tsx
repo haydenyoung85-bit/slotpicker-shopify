@@ -53,22 +53,50 @@ async function getSessionToken(): Promise<string | null> {
   }
 }
 
-async function waitForSessionToken(demo: boolean): Promise<string | null> {
+async function waitForSessionToken(
+  demo: boolean,
+  initialIdToken?: string,
+): Promise<string | null> {
   if (demo) return null;
   for (let attempt = 0; attempt < 25; attempt += 1) {
     const token = await getSessionToken();
     if (token) return token;
     await new Promise((resolve) => window.setTimeout(resolve, 120));
   }
-  return null;
+  return initialIdToken || null;
+}
+
+async function adminFetch(
+  input: string,
+  init: RequestInit | undefined,
+  demo: boolean,
+  initialIdToken?: string,
+): Promise<Response> {
+  const token = await waitForSessionToken(demo, initialIdToken);
+  const headers = new Headers(init?.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(input, { ...init, headers });
+  if (
+    response.status === 401 &&
+    response.headers.get("X-Shopify-Retry-Invalid-Session-Request")
+  ) {
+    const fresh = await getSessionToken();
+    if (fresh) {
+      headers.set("Authorization", `Bearer ${fresh}`);
+      return fetch(input, { ...init, headers });
+    }
+  }
+  return response;
 }
 
 export function MerchantDashboard({
   shop,
   demo,
+  initialIdToken,
 }: {
   shop: string;
   demo: boolean;
+  initialIdToken?: string;
 }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
   const [data, setData] = useState<DashboardPayload | null>(null);
@@ -79,25 +107,24 @@ export function MerchantDashboard({
   const [widget, setWidget] = useState<WidgetStatus | null>(null);
   const [repairing, setRepairing] = useState(false);
 
-  const authHeaders = useCallback(async () => {
-    const token = await waitForSessionToken(demo);
-    return token ? { Authorization: `Bearer ${token}` } : undefined;
-  }, [demo]);
-
   const loadWidget = useCallback(async () => {
-    const headers = await authHeaders();
-    const response = await fetch(`/api/admin/widget?shop=${encodeURIComponent(shop)}`, {
-      headers,
-    });
+    const response = await adminFetch(
+      `/api/admin/widget?shop=${encodeURIComponent(shop)}`,
+      undefined,
+      demo,
+      initialIdToken,
+    );
     if (!response.ok) return;
     setWidget((await response.json()) as WidgetStatus);
-  }, [authHeaders, shop]);
+  }, [demo, initialIdToken, shop]);
 
   const load = useCallback(async () => {
-    const headers = await authHeaders();
-    const response = await fetch(`/api/admin/dashboard?shop=${encodeURIComponent(shop)}`, {
-      headers,
-    });
+    const response = await adminFetch(
+      `/api/admin/dashboard?shop=${encodeURIComponent(shop)}`,
+      undefined,
+      demo,
+      initialIdToken,
+    );
     if (!response.ok) {
       setStatus("Unable to load the dashboard.");
       return;
@@ -106,15 +133,17 @@ export function MerchantDashboard({
     setData(payload);
     setConfig(payload.config);
     await loadWidget();
-  }, [authHeaders, loadWidget, shop]);
+  }, [demo, initialIdToken, loadWidget, shop]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const token = await waitForSessionToken(demo);
-      const response = await fetch(`/api/admin/dashboard?shop=${encodeURIComponent(shop)}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      });
+      const response = await adminFetch(
+        `/api/admin/dashboard?shop=${encodeURIComponent(shop)}`,
+        undefined,
+        demo,
+        initialIdToken,
+      );
       if (cancelled) return;
       if (!response.ok) {
         setStatus("Unable to load the dashboard.");
@@ -123,17 +152,22 @@ export function MerchantDashboard({
       const payload = (await response.json()) as DashboardPayload;
       setData(payload);
       setConfig(payload.config);
-      const widgetResponse = await fetch(`/api/admin/widget?shop=${encodeURIComponent(shop)}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      });
+      const widgetResponse = await adminFetch(
+        `/api/admin/widget?shop=${encodeURIComponent(shop)}`,
+        undefined,
+        demo,
+        initialIdToken,
+      );
       if (!cancelled && widgetResponse.ok) {
         setWidget((await widgetResponse.json()) as WidgetStatus);
       }
       if (!demo) {
-        const repair = await fetch(`/api/admin/widget?shop=${encodeURIComponent(shop)}`, {
-          method: "POST",
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        });
+        const repair = await adminFetch(
+          `/api/admin/widget?shop=${encodeURIComponent(shop)}`,
+          { method: "POST" },
+          demo,
+          initialIdToken,
+        );
         if (!cancelled && repair.ok) {
           setWidget((await repair.json()) as WidgetStatus);
         }
@@ -142,7 +176,7 @@ export function MerchantDashboard({
     return () => {
       cancelled = true;
     };
-  }, [demo, shop]);
+  }, [demo, initialIdToken, shop]);
 
   const grouped = useMemo(() => {
     const bookings = (data?.bookings ?? []).filter((booking) =>
@@ -159,15 +193,16 @@ export function MerchantDashboard({
   async function save() {
     if (!config) return;
     setSaving(true);
-    const token = await waitForSessionToken(demo);
-    const response = await fetch(`/api/admin/config?shop=${encodeURIComponent(shop)}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    const response = await adminFetch(
+      `/api/admin/config?shop=${encodeURIComponent(shop)}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(config),
       },
-      body: JSON.stringify(config),
-    });
+      demo,
+      initialIdToken,
+    );
     setSaving(false);
     setStatus(response.ok ? "Settings saved." : "Could not save settings.");
     if (response.ok) await load();
@@ -175,11 +210,12 @@ export function MerchantDashboard({
 
   async function repairWidget() {
     setRepairing(true);
-    const headers = await authHeaders();
-    const response = await fetch(`/api/admin/widget?shop=${encodeURIComponent(shop)}`, {
-      method: "POST",
-      headers,
-    });
+    const response = await adminFetch(
+      `/api/admin/widget?shop=${encodeURIComponent(shop)}`,
+      { method: "POST" },
+      demo,
+      initialIdToken,
+    );
     const payload = (await response.json()) as WidgetStatus;
     setRepairing(false);
     setWidget(payload);
@@ -193,11 +229,12 @@ export function MerchantDashboard({
   }
 
   async function syncLocations() {
-    const token = await waitForSessionToken(demo);
-    const response = await fetch(`/api/admin/locations?shop=${encodeURIComponent(shop)}`, {
-      method: "POST",
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    });
+    const response = await adminFetch(
+      `/api/admin/locations?shop=${encodeURIComponent(shop)}`,
+      { method: "POST" },
+      demo,
+      initialIdToken,
+    );
     const payload = await response.json();
     if (payload.locations && config) {
       setConfig({ ...config, locations: payload.locations });
@@ -208,7 +245,11 @@ export function MerchantDashboard({
   }
 
   if (!data || !config) {
-    return <div className="p-8 text-sm text-[#6d7175]">Loading SlotPicker…</div>;
+    return (
+      <div className="p-8 text-sm text-[#6d7175]">
+        {status || "Loading SlotPicker…"}
+      </div>
+    );
   }
 
   const usageLimit = data.planDetails.monthlyOrderLimit;
