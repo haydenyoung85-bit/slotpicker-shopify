@@ -1,14 +1,25 @@
 import { NextResponse } from "next/server";
 import { DEMO_SHOP } from "./demo-data";
-import { bearerToken, verifySessionToken } from "./session";
+import { sessionTokenFromRequest, verifySessionToken } from "./session";
+import { ensureOfflineAccessToken } from "./shopify";
 import { isDemoShop, resolveShop } from "./storage";
 
 export function isDemoMode(): boolean {
   return !process.env.SHOPIFY_API_KEY || !process.env.SHOPIFY_API_SECRET;
 }
 
+export function unauthorizedResponse(): NextResponse {
+  return NextResponse.json(
+    { error: "Unauthorized" },
+    {
+      status: 401,
+      headers: { "X-Shopify-Retry-Invalid-Session-Request": "1" },
+    },
+  );
+}
+
 export async function requireAdminShop(request: Request): Promise<
-  | { shop: string; demo: boolean }
+  | { shop: string; demo: boolean; sessionToken?: string }
   | NextResponse
 > {
   const url = new URL(request.url);
@@ -18,15 +29,22 @@ export async function requireAdminShop(request: Request): Promise<
     return { shop: resolveShop(requestedShop), demo: true };
   }
 
+  const sessionToken = sessionTokenFromRequest(request);
   const payload = verifySessionToken(
-    bearerToken(request),
+    sessionToken,
     process.env.SHOPIFY_API_SECRET,
     process.env.SHOPIFY_API_KEY,
   );
-  if (!payload) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!payload || !sessionToken) {
+    return unauthorizedResponse();
   }
-  return { shop: payload.shop, demo: false };
+
+  if (requestedShop && requestedShop !== payload.shop && requestedShop !== "demo") {
+    return unauthorizedResponse();
+  }
+
+  await ensureOfflineAccessToken(payload.shop, sessionToken);
+  return { shop: payload.shop, demo: false, sessionToken };
 }
 
 export function corsHeaders(): HeadersInit {
