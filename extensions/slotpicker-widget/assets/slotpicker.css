@@ -1,3 +1,8 @@
+[data-slotpicker] {
+  display: block;
+  margin: 16px 0;
+}
+
 .slotpicker {
   --sp-accent: #008060;
   border: 1px solid #e1e3e5;

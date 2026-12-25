@@ -16,6 +16,15 @@ type DashboardPayload = {
   pricingUrl: string;
 };
 
+type WidgetStatus = {
+  demo?: boolean;
+  scriptTagInstalled?: boolean;
+  scriptTagBlocked?: boolean;
+  scriptTagError?: string | null;
+  embedEditorUrl?: string;
+  cartBlockEditorUrl?: string;
+};
+
 const TABS = [
   "Overview",
   "Pickup",
@@ -44,6 +53,16 @@ async function getSessionToken(): Promise<string | null> {
   }
 }
 
+async function waitForSessionToken(demo: boolean): Promise<string | null> {
+  if (demo) return null;
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    const token = await getSessionToken();
+    if (token) return token;
+    await new Promise((resolve) => window.setTimeout(resolve, 120));
+  }
+  return null;
+}
+
 export function MerchantDashboard({
   shop,
   demo,
@@ -57,11 +76,27 @@ export function MerchantDashboard({
   const [filter, setFilter] = useState<"all" | "pickup" | "delivery">("all");
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
+  const [widget, setWidget] = useState<WidgetStatus | null>(null);
+  const [repairing, setRepairing] = useState(false);
+
+  const authHeaders = useCallback(async () => {
+    const token = await waitForSessionToken(demo);
+    return token ? { Authorization: `Bearer ${token}` } : undefined;
+  }, [demo]);
+
+  const loadWidget = useCallback(async () => {
+    const headers = await authHeaders();
+    const response = await fetch(`/api/admin/widget?shop=${encodeURIComponent(shop)}`, {
+      headers,
+    });
+    if (!response.ok) return;
+    setWidget((await response.json()) as WidgetStatus);
+  }, [authHeaders, shop]);
 
   const load = useCallback(async () => {
-    const token = demo ? null : await getSessionToken();
+    const headers = await authHeaders();
     const response = await fetch(`/api/admin/dashboard?shop=${encodeURIComponent(shop)}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      headers,
     });
     if (!response.ok) {
       setStatus("Unable to load the dashboard.");
@@ -70,12 +105,13 @@ export function MerchantDashboard({
     const payload = (await response.json()) as DashboardPayload;
     setData(payload);
     setConfig(payload.config);
-  }, [demo, shop]);
+    await loadWidget();
+  }, [authHeaders, loadWidget, shop]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const token = demo ? null : await getSessionToken();
+      const token = await waitForSessionToken(demo);
       const response = await fetch(`/api/admin/dashboard?shop=${encodeURIComponent(shop)}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
@@ -87,6 +123,21 @@ export function MerchantDashboard({
       const payload = (await response.json()) as DashboardPayload;
       setData(payload);
       setConfig(payload.config);
+      const widgetResponse = await fetch(`/api/admin/widget?shop=${encodeURIComponent(shop)}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      if (!cancelled && widgetResponse.ok) {
+        setWidget((await widgetResponse.json()) as WidgetStatus);
+      }
+      if (!demo) {
+        const repair = await fetch(`/api/admin/widget?shop=${encodeURIComponent(shop)}`, {
+          method: "POST",
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        });
+        if (!cancelled && repair.ok) {
+          setWidget((await repair.json()) as WidgetStatus);
+        }
+      }
     })();
     return () => {
       cancelled = true;
@@ -108,7 +159,7 @@ export function MerchantDashboard({
   async function save() {
     if (!config) return;
     setSaving(true);
-    const token = demo ? null : await getSessionToken();
+    const token = await waitForSessionToken(demo);
     const response = await fetch(`/api/admin/config?shop=${encodeURIComponent(shop)}`, {
       method: "PUT",
       headers: {
@@ -122,8 +173,27 @@ export function MerchantDashboard({
     if (response.ok) await load();
   }
 
+  async function repairWidget() {
+    setRepairing(true);
+    const headers = await authHeaders();
+    const response = await fetch(`/api/admin/widget?shop=${encodeURIComponent(shop)}`, {
+      method: "POST",
+      headers,
+    });
+    const payload = (await response.json()) as WidgetStatus;
+    setRepairing(false);
+    setWidget(payload);
+    if (payload.scriptTagInstalled) {
+      setStatus("Storefront widget script is registered on this shop.");
+    } else if (payload.scriptTagBlocked) {
+      setStatus("Enable the SlotPicker app embed in the theme editor to show the cart widget.");
+    } else {
+      setStatus(payload.scriptTagError || "Could not repair the storefront widget.");
+    }
+  }
+
   async function syncLocations() {
-    const token = demo ? null : await getSessionToken();
+    const token = await waitForSessionToken(demo);
     const response = await fetch(`/api/admin/locations?shop=${encodeURIComponent(shop)}`, {
       method: "POST",
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
@@ -182,9 +252,41 @@ export function MerchantDashboard({
               <h2 className="font-semibold">Quick setup</h2>
               <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-[#6d7175]">
                 <li>Configure hours</li>
-                <li>Add SlotPicker block in Theme Editor</li>
-                <li>Test on cart</li>
+                <li>Install or repair the storefront widget</li>
+                <li>Test on the cart page and cart drawer</li>
               </ol>
+              <div className="mt-4 space-y-3 text-sm text-[#6d7175]">
+                <p>
+                  Script tag:{" "}
+                  <strong className="text-[#202223]">
+                    {widget?.scriptTagInstalled ? "Registered" : "Not registered"}
+                  </strong>
+                  {widget?.scriptTagError ? ` · ${widget.scriptTagError}` : ""}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    className="sp-btn"
+                    onClick={() => void repairWidget()}
+                    disabled={repairing}
+                  >
+                    {repairing ? "Repairing…" : "Install / repair storefront widget"}
+                  </button>
+                  {widget?.embedEditorUrl ? (
+                    <a className="sp-btn-secondary" href={widget.embedEditorUrl} target="_top" rel="noreferrer">
+                      Enable app embed
+                    </a>
+                  ) : null}
+                  {widget?.cartBlockEditorUrl ? (
+                    <a className="sp-btn-secondary" href={widget.cartBlockEditorUrl} target="_top" rel="noreferrer">
+                      Add cart block
+                    </a>
+                  ) : null}
+                </div>
+                <p>
+                  After install, open the cart on Dawn and confirm the pickup/delivery date and time
+                  picker appears above checkout. Save a slot and check the cart attributes.
+                </p>
+              </div>
             </section>
             <section className="sp-card p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1,0 +1,24 @@
+<script>
+  window.SlotPickerConfig = {
+    shop: {{ shop.permanent_domain | json }},
+    apiBase: {{ block.settings.api_base_url | json }}
+  };
+</script>
+
+{% schema %}
+{
+  "name": "SlotPicker cart embed",
+  "target": "body",
+  "javascript": "slotpicker.js",
+  "stylesheet": "slotpicker.css",
+  "settings": [
+    {
+      "type": "text",
+      "id": "api_base_url",
+      "label": "SlotPicker API base URL",
+      "default": "https://slotpicker-shopify.vercel.app",
+      "info": "Your deployed app URL, for example https://slotpicker-shopify.vercel.app"
+    }
+  ]
+}
+{% endschema %}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isValidShopDomain, verifyOAuthHmac } from "@/lib/hmac";
+import { ensureStorefrontWidget } from "@/lib/shopify";
 import { setAccessToken } from "@/lib/storage";
 
 export async function GET(request: Request) {
@@ -48,6 +49,11 @@ export async function GET(request: Request) {
   }
 
   await setAccessToken(shop, tokenJson.access_token);
+  try {
+    await ensureStorefrontWidget(shop);
+  } catch {
+    // Theme embed / dashboard repair can finish storefront setup if ScriptTag APIs are unavailable.
+  }
 
   const host = url.searchParams.get("host") ?? "";
   const redirect = new URL("/app", process.env.SHOPIFY_APP_URL || url.origin);
