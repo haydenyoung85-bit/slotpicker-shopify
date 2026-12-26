@@ -7,7 +7,7 @@ Local pickup and delivery scheduling for Shopify bakeries, florists, restaurants
 - Embedded Shopify Admin app at `/` (when opened from Shopify Admin) and `/app`, with Demo Mode (`/demo`)
 - Public storefront APIs for widget config and live time slots, with CORS for the shop storefront
 - Online Store 2.0 Theme App Extension in `extensions/slotpicker-widget`, including a cart app embed
-- Marketing, privacy, terms, and support pages
+- Marketing, privacy, terms, support, and SEO pages (`/zapiet-alternative`, `/bird-alternative`, `/shopify-bakery-pickup`, `/shopify-florist-delivery`, `/shopify-meal-prep-delivery`)
 - Shopify Managed Pricing plan detection
 - Upstash Redis storage with an in-memory demo fallback
 

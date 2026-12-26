@@ -1,4 +1,12 @@
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { marketingMetadata } from "@/lib/site";
+
+export const metadata = marketingMetadata({
+  title: "Privacy Policy | SlotPicker",
+  description:
+    "How SlotPicker collects and uses shop configuration, slot bookings, and order attributes for Shopify pickup and delivery scheduling.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

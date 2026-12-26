@@ -1,11 +1,20 @@
-import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { ComparisonNav, SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { marketingMetadata } from "@/lib/site";
+
+export const metadata = marketingMetadata({
+  title: "Support & setup | SlotPicker",
+  description:
+    "Install SlotPicker on a Shopify cart, set pickup hours and delivery ZIPs, and confirm the date and time save onto the order. 14-day free trial, then $9.99/mo or $19.99/mo.",
+  path: "/support",
+});
 
 export default function SupportPage() {
   return (
     <div className="sp-site">
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-12">
-        <h1 className="sp-display text-3xl">Support & setup</h1>
+        <ComparisonNav current="/support" />
+        <h1 className="sp-display mt-8 text-3xl">Support & setup</h1>
         <p className="mt-3 text-[#6b645c]">
           Need help? Email{" "}
           <a className="text-[#1f6b4a]" href="mailto:support@deployvet.com">

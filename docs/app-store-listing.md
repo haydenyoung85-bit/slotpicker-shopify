@@ -48,7 +48,7 @@ Billing is handled by Shopify Managed Pricing.
 7. Place a test order and confirm it appears on the Overview schedule.
 8. Cancel the order and confirm the slot count decreases.
 9. Open Billing and confirm the current plan, usage bar, and Manage Plan in Shopify link.
-10. Confirm `/privacy`, `/terms`, and `/support` are publicly reachable.
+10. Confirm `/privacy`, `/terms`, `/support`, `/zapiet-alternative`, `/bird-alternative`, `/shopify-bakery-pickup`, `/shopify-florist-delivery`, and `/shopify-meal-prep-delivery` are publicly reachable.
 
 ## Support
 support@deployvet.com
