@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
+import { PageViewTracker } from "@/components/PageViewTracker";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -36,6 +39,9 @@ export const metadata: Metadata = {
     description:
       "Local pickup and delivery scheduling for Shopify bakeries, florists, restaurants, and meal-prep shops. 14-day free trial, then Starter $9.99/mo or Growth $19.99/mo.",
   },
+  verification: {
+    google: "g0f8C9L4Q5FgH6vweN7a04W4dB33eNSi1xeQ7WuUAig",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -54,7 +60,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         ) : null}
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Suspense fallback={null}>
+          <PageViewTracker />
+        </Suspense>
+        <Analytics />
+      </body>
     </html>
   );
 }

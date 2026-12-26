@@ -4,7 +4,7 @@ import { marketingMetadata } from "@/lib/site";
 export const metadata = marketingMetadata({
   title: "Privacy Policy | SlotPicker",
   description:
-    "How SlotPicker collects and uses shop configuration, slot bookings, and order attributes for Shopify pickup and delivery scheduling.",
+    "How SlotPicker collects and uses shop configuration, slot bookings, waitlist signups, and order attributes for Shopify pickup and delivery scheduling.",
   path: "/privacy",
 });
 
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-12 text-[#202223]">
         <h1 className="text-3xl font-semibold">Privacy Policy</h1>
-        <p className="mt-4 text-sm text-[#6d7175]">Last updated: December 24, 2026</p>
+        <p className="mt-4 text-sm text-[#6d7175]">Last updated: December 26, 2026</p>
         <div className="mt-6 space-y-4 text-sm leading-6 text-[#6d7175]">
           <p>
             SlotPicker: Pickup & Delivery (“SlotPicker”) is provided by Deploy Vet. This policy
@@ -30,10 +30,17 @@ export default function PrivacyPage() {
             checkout, we read those order attributes from the orders/create webhook so the
             merchant dashboard can show the schedule.
           </p>
+          <p>
+            If you join the early-access waitlist, we store the work email, optional Shopify store
+            or agency URL, business type, the page you signed up from, and any UTM source or
+            campaign on that visit. Marketing pages also record anonymous page-view counts by path
+            and date. Those view counts do not include names, emails, or IP addresses.
+          </p>
           <h2 className="text-lg font-semibold text-[#202223]">How we use data</h2>
           <p>
             Data is used only to operate pickup and delivery scheduling, enforce plan limits,
-            display upcoming orders, and provide support. We do not sell merchant or customer
+            display upcoming orders, contact waitlist signups when installs reopen, measure which
+            pages bring visitors, and provide support. We do not sell merchant or customer
             data.
           </p>
           <h2 className="text-lg font-semibold text-[#202223]">GDPR and CCPA</h2>
