@@ -12,19 +12,15 @@ import {
 
 const plans = [
   {
-    name: "Free",
-    price: "$0",
-    detail: "Up to 30 pickup/delivery orders per month, 1 location, date & time picker, blackout dates.",
-  },
-  {
     name: "Starter",
     price: "$9.99/mo",
-    detail: "Up to 300 orders/mo, ZIP validation, prep/lead time, same-day cutoff, automatic order tagging.",
+    detail:
+      "Up to 300 pickup or delivery orders/mo, ZIP checks, prep time, same-day cutoff, blackout dates, and order tags.",
   },
   {
     name: "Growth",
     price: "$19.99/mo",
-    detail: "Unlimited orders, multiple pickup locations, slot capacity limits, priority support.",
+    detail: "Unlimited orders, multiple pickup locations, slot capacity caps, and priority support.",
   },
 ];
 
@@ -32,89 +28,85 @@ export const dynamic = "force-dynamic";
 
 function MarketingHome() {
   return (
-    <>
+    <div className="sp-site">
       <SiteHeader />
       <main>
-        <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-2 lg:items-center">
+        <section className="mx-auto grid max-w-6xl gap-10 px-4 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div>
-            <p className="text-sm font-medium text-[#008060]">Built for local Shopify stores</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#202223]">
-              Local Pickup & Delivery Scheduling for Shopify—Without the $180/mo Price Tag
+            <p className="text-sm font-semibold text-[#1f6b4a]">For bakeries, florists, and local kitchens</p>
+            <h1 className="sp-display mt-3 text-4xl leading-tight text-[#1c1915] sm:text-5xl">
+              Let shoppers pick a pickup or delivery time before they pay.
             </h1>
-            <p className="mt-4 text-lg text-[#6d7175]">
-              SlotPicker helps bakeries, florists, restaurants, and meal-prep shops collect a
-              pickup or delivery date and time on the cart, then keep the day organized in Shopify
-              Admin.
+            <p className="mt-4 max-w-xl text-lg text-[#6b645c]">
+              SlotPicker sits on the Shopify cart. Customers choose Store Pickup or Local Delivery,
+              tap a day, then a time. The choice saves itself and shows up on the order.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/demo" className="sp-btn">
-                Try Live Admin Demo
+                Try the admin demo
               </Link>
-              <Link href="/support" className="sp-btn-secondary">
-                Setup guide
+              <Link href="/zapiet-alternative" className="sp-btn-secondary">
+                Compare with Zapiet
               </Link>
             </div>
+            <p className="mt-4 text-sm text-[#6b645c]">
+              14-day free trial on every plan. Starter is $9.99/mo after that.
+            </p>
           </div>
-          <div className="sp-card p-5">
-            <p className="mb-3 text-sm text-[#6d7175]">Live widget demo · Sweet Crust Bakery</p>
+          <div className="sp-hero-cart">
+            <header>
+              <strong>Sweet Crust Bakery</strong>
+              <span>Cart · 2 items</span>
+            </header>
+            <div className="sp-hero-line">
+              <span>Saturday rye loaf</span>
+              <span>$8.00</span>
+            </div>
+            <div className="sp-hero-line">
+              <span>Lemon olive oil cake</span>
+              <span>$32.00</span>
+            </div>
             <StorefrontPreview />
+            <button className="sp-btn mt-2 w-full" type="button">
+              Checkout
+            </button>
           </div>
         </section>
 
-        <section className="bg-white py-16">
-          <div className="mx-auto max-w-6xl px-4">
-            <h2 className="text-2xl font-semibold">Transparent pricing</h2>
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              {plans.map((plan) => (
-                <div key={plan.name} className="sp-card p-5">
-                  <h3 className="font-semibold">{plan.name}</h3>
-                  <p className="mt-2 text-2xl font-semibold text-[#008060]">{plan.price}</p>
-                  <p className="mt-3 text-sm text-[#6d7175]">{plan.detail}</p>
-                </div>
-              ))}
-            </div>
+        <section className="bg-[#fffdf9] py-16">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-3">
+            {[
+              ["Tap a day, then a time", "A 7-day strip keeps the common choice close. Further-out dates stay one tap away."],
+              ["Saves as soon as they pick", "No extra Save button. The cart keeps the method, date, time, and location or ZIP."],
+              ["A schedule you can scan", "Upcoming orders group by day and slot, with pickup and delivery marked clearly."],
+            ].map(([title, copy]) => (
+              <div key={title}>
+                <h2 className="sp-display text-2xl">{title}</h2>
+                <p className="mt-2 text-[#6b645c]">{copy}</p>
+              </div>
+            ))}
           </div>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-2xl font-semibold">A simpler alternative to legacy scheduling apps</h2>
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[#e1e3e5]">
-                  <th className="py-2">Feature</th>
-                  <th>SlotPicker</th>
-                  <th>Typical legacy apps</th>
-                </tr>
-              </thead>
-              <tbody className="text-[#6d7175]">
-                <tr className="border-b border-[#e1e3e5]">
-                  <td className="py-3">Starting price</td>
-                  <td>Free plan available</td>
-                  <td>$29.99–$179.99/mo, often no free plan</td>
-                </tr>
-                <tr className="border-b border-[#e1e3e5]">
-                  <td className="py-3">Pickup + local delivery</td>
-                  <td>Included</td>
-                  <td>Often split across higher tiers</td>
-                </tr>
-                <tr className="border-b border-[#e1e3e5]">
-                  <td className="py-3">Theme integration</td>
-                  <td>Online Store 2.0 app embed and cart block</td>
-                  <td>Legacy scripts on older setups</td>
-                </tr>
-                <tr>
-                  <td className="py-3">Growth plan</td>
-                  <td>$19.99/mo unlimited</td>
-                  <td>Commonly $79–$180/mo</td>
-                </tr>
-              </tbody>
-            </table>
+          <h2 className="sp-display text-3xl">Simple pricing</h2>
+          <p className="mt-2 text-[#6b645c]">
+            14-day free trial on every plan — no forever-free cap.
+          </p>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {plans.map((plan) => (
+              <div key={plan.name} className="sp-card p-5">
+                <h3 className="font-semibold">{plan.name}</h3>
+                <p className="mt-2 text-2xl font-semibold text-[#1f6b4a]">{plan.price}</p>
+                <p className="mt-1 text-sm font-medium text-[#1c1915]">14-day free trial</p>
+                <p className="mt-3 text-sm text-[#6b645c]">{plan.detail}</p>
+              </div>
+            ))}
           </div>
         </section>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
 

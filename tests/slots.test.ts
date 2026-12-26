@@ -58,8 +58,8 @@ describe("slot generation", () => {
     const result = generateSlots({
       config,
       method: "pickup",
-      date: "2026-12-25",
-      plan: "free",
+      date: config.pickupBlackouts[0],
+      plan: "starter",
       bookedByTime: {},
       now: new Date("2026-12-24T15:00:00.000Z"),
     });

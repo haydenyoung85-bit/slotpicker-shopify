@@ -1,4 +1,4 @@
-export type PlanId = "free" | "starter" | "growth";
+export type PlanId = "starter" | "growth";
 
 export type FulfillmentMethod = "pickup" | "delivery";
 
@@ -90,6 +90,7 @@ export type PlanDefinition = {
   id: PlanId;
   name: string;
   price: string;
+  trialDays: number;
   monthlyOrderLimit: number | null;
   locationLimit: number | null;
   zipValidation: boolean;

@@ -1,22 +1,13 @@
 import type { PlanDefinition, PlanId } from "./types";
 
+export const TRIAL_DAYS = 14;
+
 export const PLANS: Record<PlanId, PlanDefinition> = {
-  free: {
-    id: "free",
-    name: "Free",
-    price: "$0",
-    monthlyOrderLimit: 30,
-    locationLimit: 1,
-    zipValidation: false,
-    leadTimeAndCutoff: false,
-    autoTagging: false,
-    capacityLimits: false,
-    multipleLocations: false,
-  },
   starter: {
     id: "starter",
     name: "Starter",
     price: "$9.99",
+    trialDays: TRIAL_DAYS,
     monthlyOrderLimit: 300,
     locationLimit: 1,
     zipValidation: true,
@@ -29,6 +20,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     id: "growth",
     name: "Growth",
     price: "$19.99",
+    trialDays: TRIAL_DAYS,
     monthlyOrderLimit: null,
     locationLimit: null,
     zipValidation: true,
@@ -42,8 +34,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
 export function normalizePlanName(name: string | undefined | null): PlanId {
   const value = (name ?? "").trim().toLowerCase();
   if (value.includes("growth")) return "growth";
-  if (value.includes("starter")) return "starter";
-  return "free";
+  return "starter";
 }
 
 export function planFromSubscriptions(

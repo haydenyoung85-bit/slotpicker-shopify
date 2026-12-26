@@ -182,6 +182,7 @@ export function publicConfig(config: ShopConfig, plan: PlanId) {
     deliveryBlackouts: config.deliveryBlackouts,
     appearance: config.appearance,
     zipValidation: planDef.zipValidation,
+    allowedZips: config.allowedZips,
     timezone: config.timezone,
   };
 }

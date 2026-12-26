@@ -25,13 +25,7 @@ type WidgetStatus = {
   cartBlockEditorUrl?: string;
 };
 
-const TABS = [
-  "Overview",
-  "Pickup",
-  "Delivery",
-  "Appearance",
-  "Billing",
-] as const;
+const TABS = ["Overview", "Pickup", "Delivery", "Appearance", "Billing"] as const;
 
 const WEEKDAYS: Weekday[] = [
   "monday",
@@ -89,6 +83,22 @@ async function adminFetch(
   return response;
 }
 
+function formatDay(iso: string) {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function formatTime(time: string) {
+  const [hours, minutes] = time.split(":").map(Number);
+  const suffix = hours >= 12 ? "PM" : "AM";
+  const hour = hours % 12 === 0 ? 12 : hours % 12;
+  return `${hour}:${String(minutes).padStart(2, "0")} ${suffix}`;
+}
+
 export function MerchantDashboard({
   shop,
   demo,
@@ -106,6 +116,8 @@ export function MerchantDashboard({
   const [saving, setSaving] = useState(false);
   const [widget, setWidget] = useState<WidgetStatus | null>(null);
   const [repairing, setRepairing] = useState(false);
+  const [verified, setVerified] = useState(false);
+  const [setupReady, setSetupReady] = useState(false);
 
   const loadWidget = useCallback(async () => {
     const response = await adminFetch(
@@ -178,16 +190,23 @@ export function MerchantDashboard({
     };
   }, [demo, initialIdToken, shop]);
 
-  const grouped = useMemo(() => {
+  const groupedByDate = useMemo(() => {
     const bookings = (data?.bookings ?? []).filter((booking) =>
       filter === "all" ? true : booking.method === filter,
     );
-    const map = new Map<string, Booking[]>();
+    const dates = new Map<string, Map<string, Booking[]>>();
     for (const booking of bookings) {
-      const key = `${booking.date} ${booking.time}`;
-      map.set(key, [...(map.get(key) ?? []), booking]);
+      const slots = dates.get(booking.date) ?? new Map<string, Booking[]>();
+      const key = `${booking.time}|${booking.method}`;
+      slots.set(key, [...(slots.get(key) ?? []), booking]);
+      dates.set(booking.date, slots);
     }
-    return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
+    return [...dates.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, slots]) => ({
+        date,
+        slots: [...slots.entries()].sort(([a], [b]) => a.localeCompare(b)),
+      }));
   }, [data, filter]);
 
   async function save() {
@@ -205,7 +224,10 @@ export function MerchantDashboard({
     );
     setSaving(false);
     setStatus(response.ok ? "Settings saved." : "Could not save settings.");
-    if (response.ok) await load();
+    if (response.ok) {
+      window.localStorage.setItem("slotpicker-setup-hours", "true");
+      await load();
+    }
   }
 
   async function repairWidget() {
@@ -245,100 +267,131 @@ export function MerchantDashboard({
   }
 
   if (!data || !config) {
-    return (
-      <div className="p-8 text-sm text-[#6d7175]">
-        {status || "Loading SlotPicker…"}
-      </div>
-    );
+    return <div className="sp-admin-loading">{status || "Loading SlotPicker…"}</div>;
   }
 
   const usageLimit = data.planDetails.monthlyOrderLimit;
   const usagePct = usageLimit ? Math.min(100, Math.round((data.monthlyCount / usageLimit) * 100)) : 8;
+  const hoursReady = Boolean(config.pickupEnabled || config.deliveryEnabled);
+  const cartVerified = setupReady
+    ? verified
+    : typeof window !== "undefined" && window.localStorage.getItem("slotpicker-verified-cart") === "true";
+  const themeReady = Boolean(widget?.scriptTagInstalled || data.demo);
+  const preview = (
+    <aside className="sp-preview-pane">
+      <div className="sp-preview-label">Live cart preview</div>
+      <p>This is the picker shoppers see. It updates as you edit hours, slots, and colors.</p>
+      <StorefrontPreview
+        shop={config.shop}
+        heading={config.appearance.heading}
+        accent={config.appearance.accentColor}
+        required={config.appearance.required}
+        config={config}
+        zipValidation={data.planDetails.zipValidation}
+      />
+    </aside>
+  );
 
   return (
-    <div className="min-h-screen bg-[#f6f6f7]">
-      <div className="border-b border-[#e1e3e5] bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="sp-admin">
+      <header className="sp-admin-top">
+        <div className="sp-admin-top-inner">
           <div>
-            <p className="text-xs uppercase tracking-wide text-[#6d7175]">
-              {data.demo ? "Demo Mode · Sweet Crust Bakery" : data.shop}
-            </p>
-            <h1 className="text-xl font-semibold">SlotPicker: Pickup & Delivery</h1>
+            <p className="sp-kicker">{data.demo ? "Demo Mode · Sweet Crust Bakery" : data.shop}</p>
+            <h1>SlotPicker</h1>
           </div>
           <button className="sp-btn" onClick={() => void save()} disabled={saving}>
             {saving ? "Saving…" : "Save"}
           </button>
         </div>
-        <div className="mx-auto flex max-w-6xl flex-wrap gap-2 px-4 pb-3">
+        <nav className="sp-admin-tabs">
           {TABS.map((item) => (
             <button
               key={item}
-              className={`rounded-lg px-3 py-1.5 text-sm ${
-                tab === item ? "bg-[#008060] text-white" : "bg-[#f1f2f3] text-[#202223]"
-              }`}
+              className={tab === item ? "is-active" : ""}
               onClick={() => setTab(item)}
             >
               {item}
             </button>
           ))}
-        </div>
-      </div>
+        </nav>
+      </header>
 
-      <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-        {status ? <p className="text-sm text-[#008060]">{status}</p> : null}
+      <main className="sp-admin-main">
+        {status ? <p className="sp-status">{status}</p> : null}
 
         {tab === "Overview" ? (
-          <>
-            <section className="sp-card p-5">
-              <h2 className="font-semibold">Quick setup</h2>
-              <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-[#6d7175]">
-                <li>Configure hours</li>
-                <li>Install or repair the storefront widget</li>
-                <li>Test on the cart page and cart drawer</li>
-              </ol>
-              <div className="mt-4 space-y-3 text-sm text-[#6d7175]">
-                <p>
-                  Script tag:{" "}
-                  <strong className="text-[#202223]">
-                    {widget?.scriptTagInstalled ? "Registered" : "Not registered"}
-                  </strong>
-                  {widget?.scriptTagError ? ` · ${widget.scriptTagError}` : ""}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    className="sp-btn"
-                    onClick={() => void repairWidget()}
-                    disabled={repairing}
-                  >
-                    {repairing ? "Repairing…" : "Install / repair storefront widget"}
-                  </button>
-                  {widget?.embedEditorUrl ? (
-                    <a className="sp-btn-secondary" href={widget.embedEditorUrl} target="_top" rel="noreferrer">
-                      Enable app embed
-                    </a>
-                  ) : null}
-                  {widget?.cartBlockEditorUrl ? (
-                    <a className="sp-btn-secondary" href={widget.cartBlockEditorUrl} target="_top" rel="noreferrer">
-                      Add cart block
-                    </a>
-                  ) : null}
+          <div className="sp-overview">
+            <section className="sp-panel">
+              <div className="sp-panel-head">
+                <div>
+                  <h2>Quick Start</h2>
+                  <p>Most shops are taking pickup orders in a couple of minutes.</p>
                 </div>
-                <p>
-                  After install, open the cart on Dawn and confirm the pickup/delivery date and time
-                  picker appears above checkout. Save a slot and check the cart attributes.
-                </p>
+                <span className="sp-progress">
+                  {[hoursReady, themeReady, cartVerified].filter(Boolean).length} of 3 done
+                </span>
               </div>
+              <ol className="sp-steps">
+                <li className={hoursReady ? "is-done" : ""}>
+                  <strong>1. Configure hours & slots</strong>
+                  <span>Set pickup and delivery days, slot length, and blackout dates.</span>
+                  <button className="sp-btn-secondary" onClick={() => setTab("Pickup")}>
+                    Open hours
+                  </button>
+                </li>
+                <li className={themeReady ? "is-done" : ""}>
+                  <strong>2. Enable in Theme Editor</strong>
+                  <span>Turn on the SlotPicker app embed so the cart widget can appear.</span>
+                  <div className="sp-step-actions">
+                    <button className="sp-btn" onClick={() => void repairWidget()} disabled={repairing}>
+                      {repairing ? "Repairing…" : "Install / repair widget"}
+                    </button>
+                    {widget?.embedEditorUrl ? (
+                      <a className="sp-btn-secondary" href={widget.embedEditorUrl} target="_top" rel="noreferrer">
+                        Enable app embed
+                      </a>
+                    ) : null}
+                    {widget?.cartBlockEditorUrl ? (
+                      <a className="sp-btn-secondary" href={widget.cartBlockEditorUrl} target="_top" rel="noreferrer">
+                        Add cart block
+                      </a>
+                    ) : null}
+                  </div>
+                </li>
+                <li className={cartVerified ? "is-done" : ""}>
+                  <strong>3. Verify on cart</strong>
+                  <span>Add a product, pick a time, and confirm the summary appears above checkout.</span>
+                  <label className="sp-check">
+                    <input
+                      type="checkbox"
+                      checked={cartVerified}
+                      onChange={(event) => {
+                        setSetupReady(true);
+                        setVerified(event.target.checked);
+                        window.localStorage.setItem(
+                          "slotpicker-verified-cart",
+                          event.target.checked ? "true" : "false",
+                        );
+                      }}
+                    />
+                    I checked the cart widget
+                  </label>
+                </li>
+              </ol>
             </section>
-            <section className="sp-card p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-semibold">Upcoming orders</h2>
-                <div className="flex gap-2">
+
+            <section className="sp-panel">
+              <div className="sp-panel-head">
+                <div>
+                  <h2>Upcoming schedule</h2>
+                  <p>Orders grouped by day and time so the counter knows what is due next.</p>
+                </div>
+                <div className="sp-filters">
                   {(["all", "pickup", "delivery"] as const).map((value) => (
                     <button
                       key={value}
-                      className={`rounded-lg px-3 py-1 text-sm ${
-                        filter === value ? "bg-[#202223] text-white" : "bg-[#f1f2f3]"
-                      }`}
+                      className={filter === value ? "is-active" : ""}
                       onClick={() => setFilter(value)}
                     >
                       {value === "all" ? "All" : value === "pickup" ? "Pickup" : "Delivery"}
@@ -346,276 +399,284 @@ export function MerchantDashboard({
                   ))}
                 </div>
               </div>
-              <div className="mt-4 space-y-3">
-                {grouped.length === 0 ? (
-                  <p className="text-sm text-[#6d7175]">No upcoming slot bookings yet.</p>
-                ) : (
-                  grouped.map(([key, bookings]) => {
-                    const capacity =
-                      bookings[0].method === "pickup"
-                        ? config.maxOrdersPerSlot
-                        : config.maxDeliveriesPerSlot;
-                    return (
-                      <div key={key} className="rounded-lg border border-[#e1e3e5] p-3">
-                        <div className="flex flex-col gap-1 text-sm font-medium sm:flex-row sm:justify-between">
-                          <span>
-                            {bookings[0].date} · {bookings[0].time} ·{" "}
-                            {bookings[0].method === "pickup" ? "Pickup" : "Delivery"}
-                          </span>
-                          <span className="text-[#6d7175]">
-                            {bookings.length} / {capacity} slots booked
-                          </span>
-                        </div>
-                        <ul className="mt-2 space-y-1 text-sm text-[#6d7175]">
-                          {bookings.map((booking) => (
-                            <li key={booking.orderId}>
-                              {booking.orderName} · {booking.customerName || "Customer"} ·{" "}
-                              {booking.locationName || booking.zip || ""}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
+              {groupedByDate.length === 0 ? (
+                <p className="sp-empty">No upcoming slot bookings yet.</p>
+              ) : (
+                <div className="sp-schedule">
+                  {groupedByDate.map((group) => (
+                    <div key={group.date} className="sp-day">
+                      <h3>{formatDay(group.date)}</h3>
+                      {group.slots.map(([key, bookings]) => {
+                        const method = bookings[0].method;
+                        const capacity =
+                          method === "pickup" ? config.maxOrdersPerSlot : config.maxDeliveriesPerSlot;
+                        const pct = Math.min(100, Math.round((bookings.length / capacity) * 100));
+                        return (
+                          <article key={key} className="sp-slot-row">
+                            <div className="sp-slot-meta">
+                              <strong>{formatTime(bookings[0].time)}</strong>
+                              <span className={`sp-pill ${method}`}>
+                                {method === "pickup" ? "Pickup" : "Delivery"}
+                              </span>
+                              <span className="sp-capacity">
+                                {bookings.length}/{capacity}
+                                <i style={{ width: `${pct}%` }} />
+                              </span>
+                            </div>
+                            <ul>
+                              {bookings.map((booking) => (
+                                <li key={booking.orderId}>
+                                  <span>{booking.orderName}</span>
+                                  <span>{booking.customerName || "Customer"}</span>
+                                  <span>{booking.locationName || booking.zip || ""}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
-          </>
+          </div>
         ) : null}
 
         {tab === "Pickup" ? (
-          <section className="sp-card space-y-4 p-5">
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={config.pickupEnabled}
-                onChange={(event) => setConfig({ ...config, pickupEnabled: event.target.checked })}
-              />
-              Enable Store Pickup
-            </label>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="font-semibold">Pickup locations</h2>
-              <div className="flex flex-wrap gap-2">
-                <button className="sp-btn-secondary" onClick={() => void syncLocations()}>
-                  Sync from Shopify Locations
-                </button>
-                <button
-                  className="sp-btn-secondary"
-                  onClick={() =>
-                    setConfig({
-                      ...config,
-                      locations: [
-                        ...config.locations,
-                        {
-                          id: `loc-${Date.now()}`,
-                          name: "New location",
-                          address: "",
-                          active: true,
-                        },
-                      ],
-                    })
-                  }
-                >
-                  Add location
-                </button>
+          <div className="sp-settings-grid">
+            <section className="sp-panel sp-stack">
+              <label className="sp-check">
+                <input
+                  type="checkbox"
+                  checked={config.pickupEnabled}
+                  onChange={(event) => setConfig({ ...config, pickupEnabled: event.target.checked })}
+                />
+                Enable Store Pickup
+              </label>
+              <div className="sp-panel-head">
+                <h2>Pickup locations</h2>
+                <div className="sp-step-actions">
+                  <button className="sp-btn-secondary" onClick={() => void syncLocations()}>
+                    Sync from Shopify
+                  </button>
+                  <button
+                    className="sp-btn-secondary"
+                    onClick={() =>
+                      setConfig({
+                        ...config,
+                        locations: [
+                          ...config.locations,
+                          { id: `loc-${Date.now()}`, name: "New location", address: "", active: true },
+                        ],
+                      })
+                    }
+                  >
+                    Add location
+                  </button>
+                </div>
               </div>
-            </div>
-            {config.locations.map((location, index) => (
-              <div key={location.id} className="grid gap-2 rounded-lg border border-[#e1e3e5] p-3 sm:grid-cols-2">
-                <input
-                  className="sp-input"
-                  value={location.name}
-                  onChange={(event) => {
-                    const locations = [...config.locations];
-                    locations[index] = { ...location, name: event.target.value };
-                    setConfig({ ...config, locations });
-                  }}
-                />
-                <input
-                  className="sp-input"
-                  value={location.address}
-                  onChange={(event) => {
-                    const locations = [...config.locations];
-                    locations[index] = { ...location, address: event.target.value };
-                    setConfig({ ...config, locations });
-                  }}
-                />
-                <label className="flex items-center gap-2 text-sm">
+              {config.locations.map((location, index) => (
+                <div key={location.id} className="sp-location">
                   <input
-                    type="checkbox"
-                    checked={location.active}
+                    className="sp-input"
+                    value={location.name}
                     onChange={(event) => {
                       const locations = [...config.locations];
-                      locations[index] = { ...location, active: event.target.checked };
+                      locations[index] = { ...location, name: event.target.value };
                       setConfig({ ...config, locations });
                     }}
                   />
-                  Active
-                </label>
-                <button
-                  className="text-left text-sm text-[#d72c0d]"
-                  onClick={() =>
-                    setConfig({
-                      ...config,
-                      locations: config.locations.filter((item) => item.id !== location.id),
-                    })
-                  }
-                >
-                  Remove
-                </button>
+                  <input
+                    className="sp-input"
+                    value={location.address}
+                    onChange={(event) => {
+                      const locations = [...config.locations];
+                      locations[index] = { ...location, address: event.target.value };
+                      setConfig({ ...config, locations });
+                    }}
+                  />
+                  <label className="sp-check">
+                    <input
+                      type="checkbox"
+                      checked={location.active}
+                      onChange={(event) => {
+                        const locations = [...config.locations];
+                        locations[index] = { ...location, active: event.target.checked };
+                        setConfig({ ...config, locations });
+                      }}
+                    />
+                    Active
+                  </label>
+                  <button
+                    className="sp-danger"
+                    onClick={() =>
+                      setConfig({
+                        ...config,
+                        locations: config.locations.filter((item) => item.id !== location.id),
+                      })
+                    }
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+              <HoursEditor
+                hours={config.pickupDays}
+                onChange={(pickupDays) => setConfig({ ...config, pickupDays })}
+              />
+              <div className="sp-fields">
+                <Field label="Slot length">
+                  <select
+                    className="sp-select"
+                    value={config.slotLengthMinutes}
+                    onChange={(event) =>
+                      setConfig({
+                        ...config,
+                        slotLengthMinutes: Number(event.target.value) as 30 | 60 | 120,
+                      })
+                    }
+                  >
+                    <option value={30}>30 minutes</option>
+                    <option value={60}>60 minutes</option>
+                    <option value={120}>120 minutes</option>
+                  </select>
+                </Field>
+                <Field label="Lead / prep time (hours)">
+                  <input
+                    className="sp-input"
+                    type="number"
+                    value={config.pickupLeadTimeHours}
+                    onChange={(event) =>
+                      setConfig({ ...config, pickupLeadTimeHours: Number(event.target.value) })
+                    }
+                  />
+                </Field>
+                <Field label="Same-day cutoff">
+                  <input
+                    className="sp-input"
+                    type="time"
+                    value={config.pickupCutoff}
+                    onChange={(event) => setConfig({ ...config, pickupCutoff: event.target.value })}
+                  />
+                </Field>
+                <Field label="Max advance booking days">
+                  <input
+                    className="sp-input"
+                    type="number"
+                    value={config.maxAdvanceDays}
+                    onChange={(event) =>
+                      setConfig({ ...config, maxAdvanceDays: Number(event.target.value) })
+                    }
+                  />
+                </Field>
+                <Field label="Max orders per slot">
+                  <input
+                    className="sp-input"
+                    type="number"
+                    value={config.maxOrdersPerSlot}
+                    onChange={(event) =>
+                      setConfig({ ...config, maxOrdersPerSlot: Number(event.target.value) })
+                    }
+                  />
+                </Field>
+                <Field label="Blackout dates (comma-separated)">
+                  <input
+                    className="sp-input"
+                    value={config.pickupBlackouts.join(", ")}
+                    onChange={(event) =>
+                      setConfig({
+                        ...config,
+                        pickupBlackouts: event.target.value
+                          .split(",")
+                          .map((value) => value.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                  />
+                </Field>
               </div>
-            ))}
-            <HoursEditor
-              hours={config.pickupDays}
-              onChange={(pickupDays) => setConfig({ ...config, pickupDays })}
-            />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Slot length">
-                <select
-                  className="sp-select"
-                  value={config.slotLengthMinutes}
-                  onChange={(event) =>
-                    setConfig({
-                      ...config,
-                      slotLengthMinutes: Number(event.target.value) as 30 | 60 | 120,
-                    })
-                  }
-                >
-                  <option value={30}>30 minutes</option>
-                  <option value={60}>60 minutes</option>
-                  <option value={120}>120 minutes</option>
-                </select>
-              </Field>
-              <Field label="Lead / prep time (hours)">
-                <input
-                  className="sp-input"
-                  type="number"
-                  value={config.pickupLeadTimeHours}
-                  onChange={(event) =>
-                    setConfig({ ...config, pickupLeadTimeHours: Number(event.target.value) })
-                  }
-                />
-              </Field>
-              <Field label="Same-day cutoff">
-                <input
-                  className="sp-input"
-                  type="time"
-                  value={config.pickupCutoff}
-                  onChange={(event) => setConfig({ ...config, pickupCutoff: event.target.value })}
-                />
-              </Field>
-              <Field label="Max advance booking days">
-                <input
-                  className="sp-input"
-                  type="number"
-                  value={config.maxAdvanceDays}
-                  onChange={(event) =>
-                    setConfig({ ...config, maxAdvanceDays: Number(event.target.value) })
-                  }
-                />
-              </Field>
-              <Field label="Max orders per slot">
-                <input
-                  className="sp-input"
-                  type="number"
-                  value={config.maxOrdersPerSlot}
-                  onChange={(event) =>
-                    setConfig({ ...config, maxOrdersPerSlot: Number(event.target.value) })
-                  }
-                />
-              </Field>
-              <Field label="Blackout dates (comma-separated)">
-                <input
-                  className="sp-input"
-                  value={config.pickupBlackouts.join(", ")}
-                  onChange={(event) =>
-                    setConfig({
-                      ...config,
-                      pickupBlackouts: event.target.value
-                        .split(",")
-                        .map((value) => value.trim())
-                        .filter(Boolean),
-                    })
-                  }
-                />
-              </Field>
-            </div>
-          </section>
+            </section>
+            {preview}
+          </div>
         ) : null}
 
         {tab === "Delivery" ? (
-          <section className="sp-card space-y-4 p-5">
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={config.deliveryEnabled}
-                onChange={(event) => setConfig({ ...config, deliveryEnabled: event.target.checked })}
+          <div className="sp-settings-grid">
+            <section className="sp-panel sp-stack">
+              <label className="sp-check">
+                <input
+                  type="checkbox"
+                  checked={config.deliveryEnabled}
+                  onChange={(event) => setConfig({ ...config, deliveryEnabled: event.target.checked })}
+                />
+                Enable Local Delivery
+              </label>
+              <Field label="Allowed ZIP / postal codes">
+                <textarea
+                  className="sp-textarea"
+                  rows={3}
+                  value={config.allowedZips}
+                  onChange={(event) => setConfig({ ...config, allowedZips: event.target.value })}
+                />
+              </Field>
+              <HoursEditor
+                hours={config.deliveryDays}
+                onChange={(deliveryDays) => setConfig({ ...config, deliveryDays })}
               />
-              Enable Local Delivery
-            </label>
-            <Field label="Allowed ZIP / postal codes">
-              <textarea
-                className="sp-textarea"
-                rows={3}
-                value={config.allowedZips}
-                onChange={(event) => setConfig({ ...config, allowedZips: event.target.value })}
-              />
-            </Field>
-            <HoursEditor
-              hours={config.deliveryDays}
-              onChange={(deliveryDays) => setConfig({ ...config, deliveryDays })}
-            />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Delivery lead time (hours)">
-                <input
-                  className="sp-input"
-                  type="number"
-                  value={config.deliveryLeadTimeHours}
-                  onChange={(event) =>
-                    setConfig({ ...config, deliveryLeadTimeHours: Number(event.target.value) })
-                  }
-                />
-              </Field>
-              <Field label="Same-day cutoff">
-                <input
-                  className="sp-input"
-                  type="time"
-                  value={config.deliveryCutoff}
-                  onChange={(event) => setConfig({ ...config, deliveryCutoff: event.target.value })}
-                />
-              </Field>
-              <Field label="Max deliveries per slot">
-                <input
-                  className="sp-input"
-                  type="number"
-                  value={config.maxDeliveriesPerSlot}
-                  onChange={(event) =>
-                    setConfig({ ...config, maxDeliveriesPerSlot: Number(event.target.value) })
-                  }
-                />
-              </Field>
-              <Field label="Blackout dates (comma-separated)">
-                <input
-                  className="sp-input"
-                  value={config.deliveryBlackouts.join(", ")}
-                  onChange={(event) =>
-                    setConfig({
-                      ...config,
-                      deliveryBlackouts: event.target.value
-                        .split(",")
-                        .map((value) => value.trim())
-                        .filter(Boolean),
-                    })
-                  }
-                />
-              </Field>
-            </div>
-          </section>
+              <div className="sp-fields">
+                <Field label="Delivery lead time (hours)">
+                  <input
+                    className="sp-input"
+                    type="number"
+                    value={config.deliveryLeadTimeHours}
+                    onChange={(event) =>
+                      setConfig({ ...config, deliveryLeadTimeHours: Number(event.target.value) })
+                    }
+                  />
+                </Field>
+                <Field label="Same-day cutoff">
+                  <input
+                    className="sp-input"
+                    type="time"
+                    value={config.deliveryCutoff}
+                    onChange={(event) => setConfig({ ...config, deliveryCutoff: event.target.value })}
+                  />
+                </Field>
+                <Field label="Max deliveries per slot">
+                  <input
+                    className="sp-input"
+                    type="number"
+                    value={config.maxDeliveriesPerSlot}
+                    onChange={(event) =>
+                      setConfig({ ...config, maxDeliveriesPerSlot: Number(event.target.value) })
+                    }
+                  />
+                </Field>
+                <Field label="Blackout dates (comma-separated)">
+                  <input
+                    className="sp-input"
+                    value={config.deliveryBlackouts.join(", ")}
+                    onChange={(event) =>
+                      setConfig({
+                        ...config,
+                        deliveryBlackouts: event.target.value
+                          .split(",")
+                          .map((value) => value.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                  />
+                </Field>
+              </div>
+            </section>
+            {preview}
+          </div>
         ) : null}
 
         {tab === "Appearance" ? (
-          <section className="grid gap-4 lg:grid-cols-2">
-            <div className="sp-card space-y-3 p-5">
+          <div className="sp-settings-grid">
+            <section className="sp-panel sp-stack">
               <Field label="Widget heading">
                 <input
                   className="sp-input"
@@ -665,7 +726,7 @@ export function MerchantDashboard({
                   }
                 />
               </Field>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="sp-check">
                 <input
                   type="checkbox"
                   checked={config.appearance.required}
@@ -678,28 +739,42 @@ export function MerchantDashboard({
                 />
                 Require a slot before checkout
               </label>
-            </div>
-            <div className="sp-card p-5">
-              <h2 className="mb-3 font-semibold">Live storefront preview</h2>
-              <StorefrontPreview
-                shop={config.shop}
-                heading={config.appearance.heading}
-                accent={config.appearance.accentColor}
-                required={config.appearance.required}
-              />
-            </div>
-          </section>
+            </section>
+            {preview}
+          </div>
         ) : null}
 
         {tab === "Billing" ? (
-          <section className="sp-card space-y-4 p-5">
-            <h2 className="font-semibold">Current plan: {data.planDetails.name}</h2>
-            <p className="text-sm text-[#6d7175]">
+          <section className="sp-panel sp-stack">
+            <h2>
+              Current plan: {data.planDetails.name} · {data.planDetails.price}/mo
+            </h2>
+            <p className="sp-muted">
+              {data.planDetails.trialDays}-day free trial on every plan. Billing is handled by Shopify
+              Managed Pricing.
+            </p>
+            <p className="sp-muted">
               {data.monthlyCount} pickup/delivery orders this month
               {usageLimit ? ` of ${usageLimit}` : " · unlimited"}
             </p>
-            <div className="h-2 overflow-hidden rounded-full bg-[#e1e3e5]">
-              <div className="h-full bg-[#008060]" style={{ width: `${usagePct}%` }} />
+            <div className="sp-usage">
+              <div style={{ width: `${usagePct}%` }} />
+            </div>
+            <div className="sp-fields">
+              <div className="sp-plan-card">
+                <strong>Starter · $9.99/mo</strong>
+                <span className="sp-muted">14-day free trial</span>
+                <span className="sp-muted">
+                  Up to 300 orders/mo, ZIP checks, prep time, cutoff, blackout dates, and order tags.
+                </span>
+              </div>
+              <div className="sp-plan-card">
+                <strong>Growth · $19.99/mo</strong>
+                <span className="sp-muted">14-day free trial</span>
+                <span className="sp-muted">
+                  Unlimited orders, multiple pickup locations, slot capacity caps, and priority support.
+                </span>
+              </div>
             </div>
             <a className="sp-btn" href={data.pricingUrl} target="_blank" rel="noreferrer">
               Manage Plan in Shopify
@@ -713,8 +788,8 @@ export function MerchantDashboard({
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block text-sm">
-      <span className="mb-1 block text-[#6d7175]">{label}</span>
+    <label className="sp-field">
+      <span>{label}</span>
       {children}
     </label>
   );
@@ -728,11 +803,11 @@ function HoursEditor({
   onChange: (hours: ShopConfig["pickupDays"]) => void;
 }) {
   return (
-    <div className="space-y-2">
-      <h3 className="font-medium">Operating days & hours</h3>
+    <div className="sp-hours">
+      <h3>Operating days & hours</h3>
       {WEEKDAYS.map((day) => (
-        <div key={day} className="grid grid-cols-1 items-center gap-2 text-sm sm:grid-cols-[120px_1fr_1fr_auto]">
-          <span className="capitalize">{day}</span>
+        <div key={day} className="sp-hours-row">
+          <span>{day}</span>
           <input
             className="sp-input"
             type="time"
@@ -749,7 +824,7 @@ function HoursEditor({
               onChange({ ...hours, [day]: { ...hours[day], end: event.target.value } })
             }
           />
-          <label className="flex items-center gap-1">
+          <label className="sp-check">
             <input
               type="checkbox"
               checked={hours[day].enabled}

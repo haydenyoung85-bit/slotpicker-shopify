@@ -48,7 +48,7 @@ function seedDemo(store: MemoryStore) {
     );
     store.slotCounts.set(slotKey, (store.slotCounts.get(slotKey) ?? 0) + 1);
   }
-  store.monthlyCounts.set(`${DEMO_SHOP}:2026-12`, bookings.length);
+  store.monthlyCounts.set(`${DEMO_SHOP}:${new Date().toISOString().slice(0, 7)}`, bookings.length);
 }
 
 function redisClient(): Redis | null {

@@ -106,7 +106,7 @@ export async function getActivePlan(shop: string): Promise<PlanId> {
       }
     }`,
   );
-  if (!data) return "free";
+  if (!data) return "starter";
   return planFromSubscriptions(data.currentAppInstallation?.activeSubscriptions);
 }
 

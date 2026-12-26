@@ -2,43 +2,58 @@
 @import "../../public/widget/slotpicker.css";
 
 :root {
-  --background: #f6f6f7;
-  --foreground: #202223;
-  --card: #ffffff;
-  --border: #e1e3e5;
-  --muted: #6d7175;
-  --primary: #008060;
-  --primary-hover: #006e52;
+  --background: #f4f1ea;
+  --foreground: #1c1915;
+  --card: #fffdf9;
+  --border: #e4ddd3;
+  --muted: #6b645c;
+  --primary: #1f6b4a;
+  --primary-hover: #18563b;
+  --admin-bg: #f1f1f1;
+  --admin-ink: #303030;
+  --admin-muted: #616161;
+  --admin-line: #e3e3e3;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-sans), "Segoe UI", sans-serif;
+}
+
+.sp-site {
+  background:
+    radial-gradient(1200px 400px at 10% -10%, #efe6d6 0%, transparent 55%),
+    var(--background);
+}
+
+.sp-display {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: -0.03em;
 }
 
 .sp-card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+  border-radius: 18px;
 }
 
 .sp-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--primary);
   color: white;
-  font-weight: 600;
-  padding: 0.55rem 0.95rem;
+  font-weight: 650;
+  padding: 0.65rem 1rem;
   border: 0;
   cursor: pointer;
 }
@@ -47,26 +62,416 @@ body {
   background: var(--primary-hover);
 }
 
+.sp-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .sp-btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 10px;
   background: white;
-  color: #202223;
-  font-weight: 600;
-  padding: 0.55rem 0.95rem;
-  border: 1px solid #c9cccf;
+  color: #1c1915;
+  font-weight: 650;
+  padding: 0.65rem 1rem;
+  border: 1px solid #d5cdc2;
   cursor: pointer;
+}
+
+.sp-input[type="color"] {
+  width: 72px;
+  height: 42px;
+  padding: 4px;
 }
 
 .sp-input,
 .sp-select,
 .sp-textarea {
   width: 100%;
-  border: 1px solid #c9cccf;
-  border-radius: 8px;
-  padding: 0.5rem 0.7rem;
+  border: 1px solid #cfc6ba;
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
   background: white;
-  color: #202223;
+  color: #1c1915;
+}
+
+.sp-admin {
+  min-height: 100vh;
+  background: var(--admin-bg);
+  color: var(--admin-ink);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.sp-admin-loading {
+  padding: 2rem;
+  color: var(--admin-muted);
+}
+
+.sp-admin-top {
+  background: #fff;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.sp-admin-top-inner,
+.sp-admin-tabs,
+.sp-admin-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+.sp-admin-top-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1.1rem;
+  padding-bottom: 0.8rem;
+}
+
+.sp-admin h1 {
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.sp-kicker {
+  font-size: 0.75rem;
+  color: var(--admin-muted);
+}
+
+.sp-admin-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+}
+
+.sp-admin-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 0.7rem 0.85rem;
+  color: var(--admin-muted);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.sp-admin-tabs button.is-active {
+  color: var(--admin-ink);
+  border-bottom-color: #1a1a1a;
+}
+
+.sp-admin-main {
+  padding-top: 1.25rem;
+  padding-bottom: 2.5rem;
+}
+
+.sp-status {
+  margin-bottom: 0.9rem;
+  color: #0c5132;
+  font-size: 0.9rem;
+}
+
+.sp-overview,
+.sp-settings-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.sp-settings-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 980px) {
+  .sp-settings-grid {
+    grid-template-columns: minmax(0, 1.15fr) 380px;
+    align-items: start;
+  }
+}
+
+.sp-panel {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  padding: 1.15rem 1.2rem;
+}
+
+.sp-panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.sp-panel h2 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.sp-panel-head p,
+.sp-muted,
+.sp-empty,
+.sp-preview-pane p {
+  color: var(--admin-muted);
+  font-size: 0.88rem;
+}
+
+.sp-progress {
+  font-size: 0.8rem;
+  color: var(--admin-muted);
+  white-space: nowrap;
+}
+
+.sp-steps {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sp-steps li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+}
+
+.sp-steps li.is-done {
+  background: #f6fbf8;
+  border-color: #cfe3d6;
+}
+
+.sp-steps span {
+  color: var(--admin-muted);
+  font-size: 0.88rem;
+}
+
+.sp-step-actions,
+.sp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sp-filters button {
+  border: 1px solid var(--admin-line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.sp-filters button.is-active {
+  background: #303030;
+  color: #fff;
+  border-color: #303030;
+}
+
+.sp-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.sp-schedule {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.sp-day h3 {
+  font-size: 0.92rem;
+  margin-bottom: 0.55rem;
+}
+
+.sp-slot-row {
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  padding: 0.8rem 0.9rem;
+  margin-bottom: 0.55rem;
+}
+
+.sp-slot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.sp-pill {
+  border-radius: 999px;
+  padding: 0.12rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.sp-pill.pickup {
+  background: #eaf3ee;
+  color: #0c5132;
+}
+
+.sp-pill.delivery {
+  background: #eef2f6;
+  color: #2c3e50;
+}
+
+.sp-capacity {
+  margin-left: auto;
+  position: relative;
+  min-width: 72px;
+  font-size: 0.8rem;
+  color: var(--admin-muted);
+}
+
+.sp-capacity i {
+  display: block;
+  height: 3px;
+  margin-top: 4px;
+  background: #1f6b4a;
+  border-radius: 99px;
+}
+
+.sp-slot-row ul {
+  margin-top: 0.55rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.86rem;
+  color: var(--admin-muted);
+}
+
+.sp-slot-row li {
+  display: grid;
+  grid-template-columns: 70px 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.sp-preview-pane {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  padding: 1rem;
+  position: sticky;
+  top: 1rem;
+}
+
+.sp-preview-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--admin-muted);
+  margin-bottom: 0.35rem;
+}
+
+.sp-stack {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.sp-fields {
+  display: grid;
+  gap: 0.8rem;
+}
+
+@media (min-width: 720px) {
+  .sp-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sp-field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+}
+
+.sp-field span {
+  color: var(--admin-muted);
+}
+
+.sp-plan-card {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+}
+
+.sp-location {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+}
+
+@media (min-width: 720px) {
+  .sp-location {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sp-hours h3 {
+  font-weight: 650;
+  margin-bottom: 0.5rem;
+}
+
+.sp-hours-row {
+  display: grid;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.45rem;
+  text-transform: capitalize;
+}
+
+@media (min-width: 720px) {
+  .sp-hours-row {
+    grid-template-columns: 110px 1fr 1fr auto;
+  }
+}
+
+.sp-danger {
+  color: #8e1f0b;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.sp-usage {
+  height: 8px;
+  background: #e3e3e3;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.sp-usage div {
+  height: 100%;
+  background: #303030;
+}
+
+.sp-hero-cart {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 1.1rem;
+  box-shadow: 0 18px 40px rgba(48, 36, 22, 0.08);
+}
+
+.sp-hero-cart header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+  font-size: 0.9rem;
+}
+
+.sp-hero-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.92rem;
 }
