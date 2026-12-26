@@ -1,4 +1,4 @@
-import { ComparisonNav, SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { marketingMetadata } from "@/lib/site";
 
 export const metadata = marketingMetadata({
@@ -12,10 +12,9 @@ export default function SupportPage() {
   return (
     <div className="sp-site">
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-4 py-12">
-        <ComparisonNav current="/support" />
-        <h1 className="sp-display mt-8 text-3xl">Support & setup</h1>
-        <p className="mt-3 text-[#6b645c]">
+      <main className="sp-container py-12">
+        <h1 className="sp-display sp-hero-title">Support & setup</h1>
+        <p className="mt-3 text-[#5e574f]">
           Need help? Email{" "}
           <a className="text-[#1f6b4a]" href="mailto:support@deployvet.com">
             support@deployvet.com
@@ -24,7 +23,7 @@ export default function SupportPage() {
         </p>
 
         <h2 className="mt-8 text-xl font-semibold">Theme Editor installation</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-[#6b645c]">
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-[#5e574f]">
           <li>Install SlotPicker and open the app in Shopify Admin.</li>
           <li>Configure pickup hours, delivery ZIPs, and blackout dates, then click Save.</li>
           <li>In the SlotPicker admin, click Install / repair storefront widget.</li>
@@ -35,7 +34,7 @@ export default function SupportPage() {
         </ol>
 
         <h2 className="mt-8 text-xl font-semibold">FAQ</h2>
-        <div className="mt-3 space-y-4 text-sm leading-6 text-[#6b645c]">
+        <div className="mt-3 space-y-4 text-sm leading-6 text-[#5e574f]">
           <p>
             <strong className="text-[#1c1915]">Does SlotPicker work with Online Store 2.0?</strong>
             <br />

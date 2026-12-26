@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ComparisonNav, SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { StorefrontPreview } from "@/components/StorefrontPreview";
 import { WaitlistCta } from "@/components/WaitlistCta";
 import { marketingMetadata } from "@/lib/site";
@@ -98,12 +98,12 @@ export default function BirdAlternativePage() {
   return (
     <div className="sp-site">
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 py-14">
+      <main className="sp-container py-14">
         <p className="text-sm font-semibold text-[#1f6b4a]">Bird alternative</p>
-        <h1 className="sp-display mt-3 max-w-3xl text-4xl leading-tight sm:text-5xl">
+        <h1 className="sp-display mt-3 max-w-3xl sp-hero-title">
           A Bird alternative for shops that just need a pickup or delivery time
         </h1>
-        <p className="mt-4 max-w-3xl text-lg text-[#6b645c]">
+        <p className="mt-4 max-w-3xl text-lg text-[#5e574f]">
           Bird Pickup & Delivery is a wide app: cart, checkout, POS, delivery rates, and courier
           tools. SlotPicker is the smaller cart picker. Shoppers choose Store Pickup or Local
           Delivery, tap a day, then a time, and the choice saves itself onto the order. Every plan
@@ -111,19 +111,18 @@ export default function BirdAlternativePage() {
           delivery orders a month, and Growth is $19.99/mo for unlimited orders.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/demo" className="sp-btn">
-            Try the live demo
+          <Link href="/#waitlist" className="sp-btn">
+            Join early access
           </Link>
-          <Link href="/shopify-bakery-pickup" className="sp-btn-secondary">
-            Bakery and florist pickup
+          <Link href="/demo" className="sp-btn-secondary">
+            Try live demo
           </Link>
         </div>
-        <ComparisonNav current="/bird-alternative" />
         <WaitlistCta sourcePage="/bird-alternative" compact />
 
         <section className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-start">
           <div className="min-w-0 overflow-x-auto">
-            <p className="mb-4 text-sm text-[#6b645c]">
+            <p className="mb-4 text-sm text-[#5e574f]">
               Bird figures below are from Bird&apos;s live Shopify App Store listing and Bird&apos;s
               pricing guide, both checked 2026-12-25.
             </p>
@@ -139,13 +138,13 @@ export default function BirdAlternativePage() {
                 {rows.map(([label, bird, slotpicker]) => (
                   <tr key={label} className="border-b border-[#e4ddd3] align-top">
                     <td className="py-3 pr-4 font-medium">{label}</td>
-                    <td className="py-3 pr-4 text-[#6b645c]">{bird}</td>
+                    <td className="py-3 pr-4 text-[#5e574f]">{bird}</td>
                     <td className="py-3 text-[#1c1915]">{slotpicker}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-[#6b645c]">
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-[#5e574f]">
               <li>
                 Shopify App Store listing, Bird Pickup & Delivery Date by BirdChime:{" "}
                 <a
@@ -173,7 +172,7 @@ export default function BirdAlternativePage() {
                 no date or time was chosen.
               </li>
             </ul>
-            <p className="mt-4 text-sm text-[#6b645c]">
+            <p className="mt-4 text-sm text-[#5e574f]">
               Pricing and features change. Check Bird&apos;s current listing before you switch.
             </p>
           </div>
@@ -182,22 +181,22 @@ export default function BirdAlternativePage() {
               <strong>Try the cart picker</strong>
               <span>Live demo</span>
             </header>
-            <StorefrontPreview />
+            <StorefrontPreview compact />
           </div>
         </section>
 
         <section className="mt-16 grid gap-10">
           <article>
-            <h2 className="sp-display text-3xl">
+            <h2 className="sp-display sp-h2">
               Paying for a delivery suite when the cart only needed a time
             </h2>
-            <p className="mt-3 max-w-3xl text-[#6b645c]">
+            <p className="mt-3 max-w-3xl text-[#5e574f]">
               A lot of local shops install a pickup app for one job: stop customers from typing
               &quot;Saturday afternoon??&quot; in the order notes. Bird can do that, and it can also
               do rates by ZIP or distance, POS scheduling, shipping dates, and courier connections.
               If you use those tools, Bird is built for that work.
             </p>
-            <p className="mt-3 max-w-3xl text-[#6b645c]">
+            <p className="mt-3 max-w-3xl text-[#5e574f]">
               If you do not, the bill still follows Bird&apos;s plan ladder. On the listing checked
               2026-12-25, Essential is $19.99/mo for 250 orders and one location, and Growth is
               $49.99/mo for 1,000 orders. SlotPicker&apos;s paid plans are $9.99/mo for up to 300
@@ -206,29 +205,29 @@ export default function BirdAlternativePage() {
             </p>
           </article>
           <article>
-            <h2 className="sp-display text-3xl">The Free plan runs out at 10 orders</h2>
-            <p className="mt-3 max-w-3xl text-[#6b645c]">
+            <h2 className="sp-display sp-h2">The Free plan runs out at 10 orders</h2>
+            <p className="mt-3 max-w-3xl text-[#5e574f]">
               Bird&apos;s Free plan includes 10 orders a month and 1 store location. Bird&apos;s
               pricing guide says an order counts when a fulfillment method is selected through Bird,
               and that choosing a date or time is not required for it to count. A shop that takes
               more than a handful of pickup or delivery orders in a month will leave that plan
               quickly.
             </p>
-            <p className="mt-3 max-w-3xl text-[#6b645c]">
+            <p className="mt-3 max-w-3xl text-[#5e574f]">
               SlotPicker does not use a capped free plan. Every plan has a 14-day free trial, so you
               can set hours, place a test order, and see the date and time on the order before you
               pay. After the trial, you are on Starter or Growth.
             </p>
           </article>
           <article>
-            <h2 className="sp-display text-3xl">Customers pick a day, then forget to save it</h2>
-            <p className="mt-3 max-w-3xl text-[#6b645c]">
+            <h2 className="sp-display sp-h2">Customers pick a day, then forget to save it</h2>
+            <p className="mt-3 max-w-3xl text-[#5e574f]">
               A picker that needs a separate Save step leaves orders with no time attached, and the
               shop finds out when the customer calls. SlotPicker saves as soon as the shopper picks.
               The cart keeps the method, the date, the time, and the pickup location or delivery ZIP,
               and those details show on the order.
             </p>
-            <p className="mt-3 max-w-3xl text-[#6b645c]">
+            <p className="mt-3 max-w-3xl text-[#5e574f]">
               The shopper flow is short. They use the Pickup/Delivery icon toggle, tap a day on the
               7-day strip or open More dates, then tap a time. In admin, the live preview shows the
               widget while you change hours, so you can see the cart view before you publish it.
@@ -237,26 +236,26 @@ export default function BirdAlternativePage() {
         </section>
 
         <section className="mt-16">
-          <h2 className="sp-display text-3xl">Questions shops ask before they switch</h2>
+          <h2 className="sp-display sp-h2">Questions shops ask before they switch</h2>
           <div className="mt-6 grid gap-6">
             {faqs.map((faq) => (
               <div key={faq.q} className="border-b border-[#e4ddd3] pb-6">
                 <h3 className="font-semibold text-[#1c1915]">{faq.q}</h3>
-                <p className="mt-2 max-w-3xl text-[#6b645c]">{faq.a}</p>
+                <p className="mt-2 max-w-3xl text-[#5e574f]">{faq.a}</p>
               </div>
             ))}
           </div>
         </section>
 
         <section className="sp-card mt-16 p-6 sm:p-8">
-          <h2 className="sp-display text-3xl">See the cart picker on a sample bakery cart</h2>
-          <p className="mt-3 max-w-2xl text-[#6b645c]">
+          <h2 className="sp-display sp-h2">See the cart picker on a sample bakery cart</h2>
+          <p className="mt-3 max-w-2xl text-[#5e574f]">
             See the cart picker with sample bakery orders. 14-day free trial on every plan, then
             $9.99/mo or $19.99/mo.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/demo" className="sp-btn">
-              Try the live demo
+            <Link href="/#waitlist" className="sp-btn">
+              Join early access
             </Link>
             <Link href="/zapiet-alternative" className="sp-btn-secondary">
               Compare with Zapiet

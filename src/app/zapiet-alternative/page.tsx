@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ComparisonNav, SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { StorefrontPreview } from "@/components/StorefrontPreview";
 import { WaitlistCta } from "@/components/WaitlistCta";
 import { marketingMetadata } from "@/lib/site";
@@ -53,12 +53,12 @@ export default function ZapietAlternativePage() {
   return (
     <div className="sp-site">
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 py-14">
+      <main className="sp-container py-14">
         <p className="text-sm font-semibold text-[#1f6b4a]">Zapiet alternative</p>
-        <h1 className="sp-display mt-3 max-w-3xl text-4xl leading-tight sm:text-5xl">
+        <h1 className="sp-display mt-3 max-w-3xl sp-hero-title">
           Need a cart time picker, not a full delivery suite?
         </h1>
-        <p className="mt-4 max-w-2xl text-lg text-[#6b645c]">
+        <p className="mt-4 max-w-2xl text-lg text-[#5e574f]">
           Zapiet is well known for store pickup and local delivery. SlotPicker is the smaller option
           for shops that mainly need a clear date and time on the cart: the Pickup/Delivery icon
           toggle, a 7-day strip, More dates, instant auto-save, a live admin preview, and a
@@ -66,14 +66,13 @@ export default function ZapietAlternativePage() {
           $9.99/mo or Growth is $19.99/mo.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/demo" className="sp-btn">
-            Try the live demo
+          <Link href="/#waitlist" className="sp-btn">
+            Join early access
           </Link>
-          <Link href="/bird-alternative" className="sp-btn-secondary">
-            Compare with Bird
+          <Link href="/demo" className="sp-btn-secondary">
+            Try live demo
           </Link>
         </div>
-        <ComparisonNav current="/zapiet-alternative" />
         <WaitlistCta sourcePage="/zapiet-alternative" compact />
 
         <section className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-start">
@@ -91,12 +90,12 @@ export default function ZapietAlternativePage() {
                   <tr key={label} className="border-b border-[#e4ddd3] align-top">
                     <td className="py-3 pr-4 font-medium">{label}</td>
                     <td className="py-3 pr-4 text-[#1c1915]">{slotpicker}</td>
-                    <td className="py-3 text-[#6b645c]">{other}</td>
+                    <td className="py-3 text-[#5e574f]">{other}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-4 text-sm text-[#6b645c]">
+            <p className="mt-4 text-sm text-[#5e574f]">
               Pricing and features change. Check each app’s current Shopify listing before you switch.
               SlotPicker does not replace complex delivery-rate engines. If you are comparing Bird
               Pickup & Delivery, see the{" "}
@@ -111,7 +110,7 @@ export default function ZapietAlternativePage() {
               <strong>Try the cart picker</strong>
               <span>Live demo</span>
             </header>
-            <StorefrontPreview />
+            <StorefrontPreview compact />
           </div>
         </section>
       </main>

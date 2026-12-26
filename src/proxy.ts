@@ -42,7 +42,14 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/api/auth");
   const isStorefrontApi = pathname.startsWith("/api/storefront");
 
-  const response = NextResponse.next();
+  const requestHeaders = new Headers(request.headers);
+  if (embeddedLaunch || (pathname === "/app" && shop)) {
+    requestHeaders.set("x-slotpicker-embedded", "1");
+  }
+
+  const response = NextResponse.next({
+    request: { headers: requestHeaders },
+  });
   response.headers.delete("X-Frame-Options");
 
   if (isStorefrontApi) {

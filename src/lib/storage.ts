@@ -130,7 +130,7 @@ export function defaultConfig(shop: string): ShopConfig {
       timeLabel: "Time",
       locationLabel: "Pickup location",
       zipLabel: "Delivery ZIP code",
-      accentColor: "#008060",
+      accentColor: "#1f6b4a",
       required: true,
     },
     autoTagOrders: true,

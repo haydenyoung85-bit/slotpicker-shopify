@@ -37,7 +37,7 @@ export default function CartPreviewPage() {
           data-api-base=""
         />
         <button className="sp-btn mt-2 w-full" name="checkout" type="button">
-          Checkout
+          Checkout · $40.00
         </button>
       </div>
     </main>
