@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ComparisonNav, SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { StorefrontPreview } from "@/components/StorefrontPreview";
+import { WaitlistCta } from "@/components/WaitlistCta";
 import { marketingMetadata } from "@/lib/site";
 
 export const metadata = marketingMetadata({
@@ -92,6 +93,11 @@ export default function ShopifyMealPrepDeliveryPage() {
           </Link>
         </div>
         <ComparisonNav current="/shopify-meal-prep-delivery" />
+        <WaitlistCta
+          sourcePage="/shopify-meal-prep-delivery"
+          compact
+          defaultBusinessType="Meal Prep / Kitchen"
+        />
 
         <section className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-start">
           <div className="min-w-0 overflow-x-auto">

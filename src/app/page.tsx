@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { EmbeddedAppHome } from "@/components/EmbeddedAppHome";
 import { ComparisonNav, SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { StorefrontPreview } from "@/components/StorefrontPreview";
+import { WaitlistCta } from "@/components/WaitlistCta";
 import {
   firstParam,
   isEmbeddedAdminLaunch,
@@ -71,15 +72,16 @@ function MarketingHome() {
               time. The choice auto-saves and shows up on the order.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/demo" className="sp-btn">
-                Try the admin demo
+              <Link href="/#waitlist" className="sp-btn">
+                Join the early-access list
               </Link>
-              <Link href="/shopify-bakery-pickup" className="sp-btn-secondary">
-                Bakery and florist pickup
+              <Link href="/demo" className="sp-btn-secondary">
+                Try the admin demo
               </Link>
             </div>
             <p className="mt-4 text-sm text-[#6b645c]">
-              14-day free trial on every plan. Starter is $9.99/mo after that. Growth is $19.99/mo.
+              App Store installs are paused while Shopify finishes Partner verification. 14-day free
+              trial on every plan. Starter is $9.99/mo after that. Growth is $19.99/mo.
             </p>
             <ComparisonNav current="/" />
           </div>
@@ -113,6 +115,8 @@ function MarketingHome() {
             ))}
           </div>
         </section>
+
+        <WaitlistCta sourcePage="/" />
 
         <section id="pricing" className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="sp-display text-3xl">Simple pricing</h2>

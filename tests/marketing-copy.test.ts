@@ -18,6 +18,9 @@ const marketingFiles = [
   "src/app/terms/page.tsx",
   "src/components/SiteHeader.tsx",
   "src/components/MerchantDashboard.tsx",
+  "src/components/WaitlistCta.tsx",
+  "src/components/WaitlistForm.tsx",
+  "src/app/internal/stats/page.tsx",
   "docs/app-store-listing.md",
   "README.md",
 ];
@@ -83,5 +86,20 @@ describe("marketing copy", () => {
     expect(sitemap).toContain("/zapiet-alternative");
     expect(sitemap).toContain("/demo");
     expect(sitemap).toContain("/support");
+  });
+
+  it("puts the early-access waitlist on the homepage and SEO pages", () => {
+    expect(read("src/app/page.tsx")).toContain("WaitlistCta");
+    expect(read("src/app/page.tsx")).toContain('sourcePage="/"');
+    for (const file of [
+      "src/app/zapiet-alternative/page.tsx",
+      "src/app/bird-alternative/page.tsx",
+      "src/app/shopify-bakery-pickup/page.tsx",
+      "src/app/shopify-florist-delivery/page.tsx",
+      "src/app/shopify-meal-prep-delivery/page.tsx",
+    ]) {
+      expect(read(file), file).toContain("WaitlistCta");
+    }
+    expect(read("src/app/layout.tsx")).toContain("@vercel/analytics/next");
   });
 });

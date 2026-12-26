@@ -26,6 +26,9 @@ export function SiteHeader() {
           <Link href="/zapiet-alternative">Zapiet alternative</Link>
           <Link href="/support">Support</Link>
           <Link href="/privacy">Privacy</Link>
+          <Link href="/#waitlist" className="sp-btn-secondary whitespace-nowrap text-sm">
+            Join the waitlist
+          </Link>
           <Link href="/demo" className="sp-btn whitespace-nowrap text-sm">
             Open the live demo
           </Link>
