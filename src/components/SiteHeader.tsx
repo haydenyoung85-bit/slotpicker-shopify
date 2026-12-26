@@ -80,7 +80,7 @@ export function SiteHeader() {
   return (
     <header className="sp-header">
       <div className="sp-container sp-header-bar">
-        <Link href="/" className="sp-display text-xl text-[#1c1915]">
+        <Link href="/" className="sp-display text-xl text-[#0F172A]">
           SlotPicker
         </Link>
         <nav className="sp-nav-desktop" aria-label="Primary">
@@ -164,8 +164,8 @@ export function SiteFooter() {
     <footer className="sp-footer">
       <div className="sp-container sp-footer-grid text-sm">
         <div>
-          <p className="sp-display text-xl text-[#1c1915]">SlotPicker</p>
-          <p className="mt-2 max-w-[36ch] text-[#5e574f]">
+          <p className="sp-display text-xl text-[#0F172A]">SlotPicker</p>
+          <p className="mt-2 max-w-[36ch] text-[#475569]">
             Pickup and local delivery times on the Shopify cart for bakeries, florists, and local
             kitchens.
           </p>

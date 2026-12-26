@@ -15,7 +15,7 @@ export function WaitlistCta({
   return (
     <section
       id={compact ? undefined : "waitlist"}
-      className={compact ? "sp-card mt-12 p-5 sm:p-6" : "bg-[#fffdf9] py-16"}
+      className={compact ? "sp-card mt-12 p-5 sm:p-6" : "bg-[#F6F8FB] py-16"}
     >
       <div
         className={
@@ -25,8 +25,8 @@ export function WaitlistCta({
         }
       >
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-[#1f6b4a]">Early access</p>
-          <h2 className={`sp-display mt-2 text-[#1c1915] ${compact ? "text-2xl" : ""}`}>
+          <p className="text-sm font-semibold text-[#0F294A]">Early access</p>
+          <h2 className={`sp-display mt-2 text-[#0F172A] ${compact ? "text-2xl" : ""}`}>
             {compact ? "Reserve your founding spot" : "Reserve your founding spot"}
           </h2>
           <p className="sp-copy mt-3">
@@ -41,7 +41,7 @@ export function WaitlistCta({
           </div>
         </div>
         <div className="min-w-0">
-          <Suspense fallback={<p className="text-sm text-[#5e574f]">Loading the waitlist form…</p>}>
+          <Suspense fallback={<p className="text-sm text-[#475569]">Loading the waitlist form…</p>}>
             <WaitlistForm
               sourcePage={sourcePage}
               compact={compact}

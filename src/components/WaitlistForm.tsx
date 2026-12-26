@@ -101,11 +101,11 @@ export function WaitlistForm({
   if (status === "success" || status === "duplicate") {
     return (
       <div
-        className="rounded-[14px] border border-[#cfe3d6] bg-[#e9f3ee] px-4 py-4 text-[#165138]"
+        className="rounded-[14px] border border-[#B8CBE3] bg-[#EAF0F8] px-4 py-4 text-[#0F294A]"
         aria-live="polite"
       >
         <p className="font-semibold">{message}</p>
-        <p className="mt-1 text-sm text-[#1f6b4a]">
+        <p className="mt-1 text-sm text-[#0F294A]">
           You can still try the live demo while first-wave installs roll out.
         </p>
       </div>
@@ -115,13 +115,13 @@ export function WaitlistForm({
   return (
     <form onSubmit={onSubmit} className="grid gap-3" noValidate>
       {reservedPlan ? (
-        <p className="rounded-full bg-[#e9f3ee] px-3 py-2 text-sm font-semibold text-[#165138]">
+        <p className="rounded-full bg-[#EAF0F8] px-3 py-2 text-sm font-semibold text-[#0F294A]">
           Reserving {reservedPlan} · 14-day free trial
         </p>
       ) : null}
       <div className={compact ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"}>
         <div className="grid gap-1 text-sm">
-          <label className="font-medium text-[#1c1915]" htmlFor="waitlist-email">
+          <label className="font-medium text-[#0F172A]" htmlFor="waitlist-email">
             Work email
           </label>
           <input
@@ -148,7 +148,7 @@ export function WaitlistForm({
           ) : null}
         </div>
         <div className="grid gap-1 text-sm">
-          <label className="font-medium text-[#1c1915]" htmlFor="waitlist-business-type">
+          <label className="font-medium text-[#0F172A]" htmlFor="waitlist-business-type">
             Business type
           </label>
           <select
@@ -167,8 +167,8 @@ export function WaitlistForm({
         </div>
       </div>
       <div className="grid gap-1 text-sm">
-        <label className="font-medium text-[#1c1915]" htmlFor="waitlist-store-url">
-          Shopify store or agency URL <span className="font-normal text-[#5e574f]">(optional)</span>
+        <label className="font-medium text-[#0F172A]" htmlFor="waitlist-store-url">
+          Shopify store or agency URL <span className="font-normal text-[#475569]">(optional)</span>
         </label>
         <input
           id="waitlist-store-url"
@@ -201,7 +201,7 @@ export function WaitlistForm({
         <button className="sp-btn" type="submit" disabled={status === "submitting"}>
           {status === "submitting" ? "Joining..." : "Join early access"}
         </button>
-        <p className="text-sm text-[#5e574f]">We only use this to send your install link.</p>
+        <p className="text-sm text-[#475569]">We only use this to send your install link.</p>
       </div>
       {status === "error" ? (
         <p className="text-sm text-[#8e1f0b]" aria-live="polite">

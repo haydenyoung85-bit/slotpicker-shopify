@@ -23,11 +23,11 @@ function CountTable({ title, counts }: { title: string; counts: Record<string, n
     <section className="sp-card p-5">
       <h2 className="font-semibold">{title}</h2>
       {rows.length === 0 ? (
-        <p className="mt-2 text-sm text-[#6b645c]">No data yet.</p>
+        <p className="mt-2 text-sm text-[#475569]">No data yet.</p>
       ) : (
         <ul className="mt-3 grid gap-2 text-sm">
           {rows.map(([label, count]) => (
-            <li key={label} className="flex justify-between gap-4 border-b border-[#e4ddd3] pb-2">
+            <li key={label} className="flex justify-between gap-4 border-b border-[#DCE3EC] pb-2">
               <span className="min-w-0 break-all">{label}</span>
               <strong>{count}</strong>
             </li>
@@ -61,7 +61,7 @@ export default function InternalStatsPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-12">
       <h1 className="sp-display text-3xl">SlotPicker waitlist and viewer stats</h1>
-      <p className="mt-2 text-sm text-[#6b645c]">
+      <p className="mt-2 text-sm text-[#475569]">
         Read-only totals. Emails are not shown here. Use the stats token from the server environment.
       </p>
       <form onSubmit={onSubmit} className="mt-6 flex flex-wrap gap-3">
@@ -82,15 +82,15 @@ export default function InternalStatsPage() {
         <div className="mt-8 grid gap-4">
           <section className="grid gap-4 sm:grid-cols-3">
             <div className="sp-card p-5">
-              <p className="text-sm text-[#6b645c]">Waitlist signups</p>
+              <p className="text-sm text-[#475569]">Waitlist signups</p>
               <p className="mt-2 text-3xl font-semibold">{stats.waitlist.total}</p>
             </div>
             <div className="sp-card p-5">
-              <p className="text-sm text-[#6b645c]">Page views today</p>
+              <p className="text-sm text-[#475569]">Page views today</p>
               <p className="mt-2 text-3xl font-semibold">{stats.pageViews.today.total}</p>
             </div>
             <div className="sp-card p-5">
-              <p className="text-sm text-[#6b645c]">Page views, last 7 days</p>
+              <p className="text-sm text-[#475569]">Page views, last 7 days</p>
               <p className="mt-2 text-3xl font-semibold">{stats.pageViews.last7Days.total}</p>
             </div>
           </section>

@@ -74,11 +74,11 @@ export default function ShopifyFloristDeliveryPage() {
     <div className="sp-site">
       <SiteHeader />
       <main className="sp-container py-14">
-        <p className="text-sm font-semibold text-[#1f6b4a]">For florists</p>
+        <p className="text-sm font-semibold text-[#0F294A]">For florists</p>
         <h1 className="sp-display mt-3 max-w-3xl sp-hero-title">
           Valentine&apos;s orders pile onto one delivery window while the cooler is already full
         </h1>
-        <p className="mt-4 max-w-3xl text-lg text-[#5e574f]">
+        <p className="mt-4 max-w-3xl text-lg text-[#475569]">
           A florist&apos;s cart that only takes a note will accept &quot;Saturday morning,
           please&quot; on a day you stopped taking deliveries on Thursday. SlotPicker puts Store
           Pickup or Local Delivery, a day, and a time on the cart. The choice saves itself onto the
@@ -100,16 +100,16 @@ export default function ShopifyFloristDeliveryPage() {
           <div className="min-w-0 overflow-x-auto">
             <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#e4ddd3]">
+                <tr className="border-b border-[#DCE3EC]">
                   <th className="py-3 pr-4">Florist situation</th>
                   <th className="py-3">How SlotPicker handles it</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map(([situation, handling]) => (
-                  <tr key={situation} className="border-b border-[#e4ddd3] align-top">
+                  <tr key={situation} className="border-b border-[#DCE3EC] align-top">
                     <td className="py-3 pr-4 font-medium">{situation}</td>
-                    <td className="py-3 text-[#1c1915]">{handling}</td>
+                    <td className="py-3 text-[#0F172A]">{handling}</td>
                   </tr>
                 ))}
               </tbody>
@@ -129,13 +129,13 @@ export default function ShopifyFloristDeliveryPage() {
             <h2 className="sp-display sp-h2">
               Valentine&apos;s Day and Mother&apos;s Day land on the same few windows
             </h2>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               The week of February 14, delivery requests bunch into the morning windows because that
               is when people want flowers at a desk or a door. If every order can still choose 9 to
               11, the van leaves overloaded and the afternoon sits empty. Mother&apos;s Day does the
               same thing a few months later.
             </p>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               Black out the dates you will not deliver or hand over. On Growth, set a capacity on
               each slot. When that slot reaches the cap, it shows as Full and the next shopper has to
               pick another time. Starter includes blackout dates, prep time, the same-day cutoff, ZIP
@@ -144,12 +144,12 @@ export default function ShopifyFloristDeliveryPage() {
           </article>
           <article>
             <h2 className="sp-display sp-h2">A same-day request after the cooler is spoken for</h2>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               Someone orders at 3 p.m. for delivery tonight, for an arrangement that needed to be
               built that morning. Or the address is outside the ZIPs you drive. Either one turns into
               a refund or a call you did not want to make.
             </p>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               Set one store-level prep time and a same-day cutoff so later slots drop off once the
               cutoff passes. ZIP checks keep delivery times away from addresses you do not serve. If
               sympathy work can go out the same day and a custom piece needs two days, SlotPicker
@@ -161,18 +161,18 @@ export default function ShopifyFloristDeliveryPage() {
             <h2 className="sp-display sp-h2">
               Pickup orders that get packed for the van, and delivery orders waiting at the counter
             </h2>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               When the method lives in an order note, a pickup bouquet can end up on the delivery
               route, and a delivery can sit at the counter because nobody saw &quot;deliver&quot; in
               the note. The customer finds out before you do.
             </p>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               The Pickup/Delivery icon toggle makes the shopper choose Store Pickup or Local Delivery
               before the day and time. That choice saves with the slot. In admin, upcoming orders
               group by day and slot, with pickup and delivery marked, so the counter list and the
               driver list are split before the morning starts.
             </p>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               This is a cart choice. SlotPicker does not add checkout validation. A shopper who pays
               with Shop Pay or Apple Pay from a button that skips the cart can skip the picker too.
             </p>
@@ -183,9 +183,9 @@ export default function ShopifyFloristDeliveryPage() {
           <h2 className="sp-display sp-h2">Florist questions</h2>
           <div className="mt-6 grid gap-6">
             {faqs.map((faq) => (
-              <div key={faq.q} className="border-b border-[#e4ddd3] pb-6">
-                <h3 className="font-semibold text-[#1c1915]">{faq.q}</h3>
-                <p className="mt-2 max-w-3xl text-[#5e574f]">{faq.a}</p>
+              <div key={faq.q} className="border-b border-[#DCE3EC] pb-6">
+                <h3 className="font-semibold text-[#0F172A]">{faq.q}</h3>
+                <p className="mt-2 max-w-3xl text-[#475569]">{faq.a}</p>
               </div>
             ))}
           </div>
@@ -193,7 +193,7 @@ export default function ShopifyFloristDeliveryPage() {
 
         <section className="sp-card mt-16 p-6 sm:p-8">
           <h2 className="sp-display sp-h2">See the cart picker, then start the trial</h2>
-          <p className="mt-3 max-w-2xl text-[#5e574f]">
+          <p className="mt-3 max-w-2xl text-[#475569]">
             See the cart picker, then install and use the 14-day free trial. Paid plans start at
             $9.99/mo.
           </p>
@@ -205,18 +205,18 @@ export default function ShopifyFloristDeliveryPage() {
               Homepage pricing
             </Link>
           </div>
-          <p className="mt-4 text-sm text-[#5e574f]">
+          <p className="mt-4 text-sm text-[#475569]">
             Also see the{" "}
             <Link
               href="/shopify-bakery-pickup"
-              className="text-[#1f6b4a] underline-offset-2 hover:underline"
+              className="text-[#0F294A] underline-offset-2 hover:underline"
             >
               bakery pickup and delivery date picker
             </Link>{" "}
             and{" "}
             <Link
               href="/shopify-meal-prep-delivery"
-              className="text-[#1f6b4a] underline-offset-2 hover:underline"
+              className="text-[#0F294A] underline-offset-2 hover:underline"
             >
               meal prep pickup and delivery windows
             </Link>

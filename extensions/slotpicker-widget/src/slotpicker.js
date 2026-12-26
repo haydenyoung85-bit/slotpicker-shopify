@@ -81,7 +81,7 @@
     }
     var ap = config.appearance || {};
     var heading = root.dataset.heading || ap.heading || "Choose pickup or local delivery";
-    var accent = root.dataset.accent || ap.accentColor || "#1f6b4a";
+    var accent = root.dataset.accent || ap.accentColor || "#0f294a";
     var required = root.dataset.required === "true" || root.dataset.required === "false" ? root.dataset.required === "true" : !!ap.required;
     var zipNeed = config.zipValidation != null ? !!config.zipValidation : !!config.allowedZips;
     var state = {

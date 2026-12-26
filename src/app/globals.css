@@ -2,21 +2,25 @@
 @import "../../public/widget/slotpicker.css";
 
 :root {
-  --background: #f5f2eb;
-  --foreground: #1c1915;
-  --card: #fffdf9;
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
   --white: #ffffff;
-  --border: #e4ddd3;
-  --control-border: #bfb6a8;
-  --muted: #5e574f;
-  --primary: #1f6b4a;
-  --primary-hover: #165138;
-  --primary-soft: #e9f3ee;
-  --admin-bg: #f5f2eb;
-  --admin-ink: #1c1915;
-  --admin-muted: #5e574f;
-  --admin-line: #e4ddd3;
-  --card-shadow: 0 1px 2px rgba(28, 25, 21, 0.04), 0 12px 32px rgba(28, 25, 21, 0.06);
+  --band: #f6f8fb;
+  --border: #dce3ec;
+  --border-soft: #e2e8f0;
+  --control-border: #dce3ec;
+  --muted: #475569;
+  --primary: #0f294a;
+  --primary-hover: #0a1d36;
+  --primary-active: #07162b;
+  --primary-soft: #eaf0f8;
+  --primary-soft-border: #b8cbe3;
+  --admin-bg: #f6f8fb;
+  --admin-ink: #0f172a;
+  --admin-muted: #475569;
+  --admin-line: #dce3ec;
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
 }
 
 @theme inline {
@@ -33,15 +37,13 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), "Source Sans 3", "Segoe UI", sans-serif;
+  font-family: var(--font-sans), Inter, "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 24px;
 }
 
 .sp-site {
-  background:
-    radial-gradient(1200px 400px at 10% -10%, #efe6d6 0%, transparent 55%),
-    var(--background);
+  background: var(--background);
   overflow-x: clip;
   color: var(--foreground);
 }
@@ -62,25 +64,25 @@ body {
 }
 
 .sp-display {
-  font-family: var(--font-display), Fraunces, Georgia, serif;
-  font-weight: 560;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display), Inter, "Segoe UI", sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.03em;
 }
 
 .sp-site h1.sp-display,
 .sp-hero-title {
-  font-family: var(--font-display), Fraunces, Georgia, serif;
-  font-weight: 560;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display), Inter, "Segoe UI", sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.03em;
   font-size: 34px;
   line-height: 40px;
 }
 
 .sp-site h2.sp-display,
 .sp-h2 {
-  font-family: var(--font-display), Fraunces, Georgia, serif;
-  font-weight: 560;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display), Inter, "Segoe UI", sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.03em;
   font-size: 32px;
   line-height: 38px;
 }
@@ -142,6 +144,10 @@ body {
   background: var(--primary-hover);
 }
 
+.sp-btn:active {
+  background: var(--primary-active);
+}
+
 .sp-btn:disabled {
   opacity: 0.65;
   cursor: wait;
@@ -149,12 +155,12 @@ body {
 
 .sp-btn-secondary {
   background: white;
-  color: #1c1915;
+  color: #0f172a;
   border: 1px solid var(--control-border);
 }
 
 .sp-btn-secondary:hover {
-  border-color: #1c1915;
+  border-color: #0f172a;
 }
 
 .sp-btn-compact {
@@ -179,13 +185,13 @@ body {
   border-radius: 10px;
   padding: 0.55rem 0.75rem;
   background: white;
-  color: #1c1915;
+  color: #0f172a;
 }
 
 .sp-input::placeholder,
 .sp-textarea::placeholder,
 .slotpicker input::placeholder {
-  color: #5e574f;
+  color: #475569;
   opacity: 1;
 }
 
@@ -201,7 +207,7 @@ body {
   top: 0;
   z-index: 40;
   border-bottom: 1px solid var(--border);
-  background: rgba(255, 253, 249, 0.92);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
 }
 
@@ -382,7 +388,7 @@ body {
   min-height: 100vh;
   background: var(--admin-bg);
   color: var(--admin-ink);
-  font-family: var(--font-sans), "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans), Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 .sp-admin-loading {
@@ -398,8 +404,8 @@ body {
   gap: 0.75rem;
   min-height: 52px;
   padding: 0.55rem 1.25rem;
-  background: #1c1915;
-  color: #fffdf9;
+  background: #0f294a;
+  color: #ffffff;
   font-size: 0.9rem;
 }
 
@@ -416,12 +422,12 @@ body {
 
 .sp-demo-banner .sp-btn-secondary {
   background: transparent;
-  color: #fffdf9;
-  border-color: rgba(255, 253, 249, 0.35);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 .sp-admin-top {
-  background: #fffdf9;
+  background: #ffffff;
   border-bottom: 1px solid var(--admin-line);
 }
 
@@ -444,10 +450,10 @@ body {
 }
 
 .sp-admin h1 {
-  font-family: var(--font-display), Fraunces, Georgia, serif;
+  font-family: var(--font-display), Inter, "Segoe UI", sans-serif;
   font-size: 1.35rem;
-  font-weight: 560;
-  letter-spacing: -0.025em;
+  font-weight: 650;
+  letter-spacing: -0.03em;
 }
 
 .sp-kicker {
@@ -502,7 +508,7 @@ body {
 .sp-admin-tabs button.is-active,
 .sp-admin-tabs button[aria-selected="true"] {
   color: var(--admin-ink);
-  border-bottom-color: #1f6b4a;
+  border-bottom-color: #0f294a;
 }
 
 .sp-admin-main {
@@ -512,7 +518,7 @@ body {
 
 .sp-status {
   margin-bottom: 0.9rem;
-  color: #0c5132;
+  color: #0f294a;
   font-size: 0.9rem;
 }
 
@@ -534,7 +540,7 @@ body {
 }
 
 .sp-panel {
-  background: #fffdf9;
+  background: #ffffff;
   border: 1px solid var(--admin-line);
   border-radius: 12px;
   padding: 1.15rem 1.2rem;
@@ -582,8 +588,8 @@ body {
 }
 
 .sp-steps li.is-done {
-  background: #f6fbf8;
-  border-color: #cfe3d6;
+  background: #eaf0f8;
+  border-color: #b8cbe3;
 }
 
 .sp-steps span {
@@ -609,9 +615,9 @@ body {
 }
 
 .sp-filters button.is-active {
-  background: #1f6b4a;
+  background: #0f294a;
   color: #fff;
-  border-color: #1f6b4a;
+  border-color: #0f294a;
 }
 
 .sp-check {
@@ -647,8 +653,8 @@ body {
 }
 
 .sp-check input[type="checkbox"]:checked {
-  background: #1f6b4a;
-  border-color: #1f6b4a;
+  background: #0f294a;
+  border-color: #0f294a;
 }
 
 .sp-check input[type="checkbox"]:checked::after {
@@ -656,7 +662,7 @@ body {
 }
 
 .sp-check input[type="checkbox"]:focus-visible {
-  outline: 2px solid #1f6b4a;
+  outline: 2px solid #0f294a;
   outline-offset: 2px;
 }
 
@@ -696,18 +702,18 @@ body {
 }
 
 .sp-pill.pickup {
-  background: #e9f3ee;
-  color: #165138;
+  background: #eaf0f8;
+  color: #0f294a;
 }
 
 .sp-pill.delivery {
-  background: #eef2f6;
-  color: #2c3e50;
+  background: #f6f8fb;
+  color: #0f294a;
 }
 
 .sp-pill.active-plan {
-  background: #e9f3ee;
-  color: #165138;
+  background: #eaf0f8;
+  color: #0f294a;
 }
 
 .sp-capacity {
@@ -723,7 +729,7 @@ body {
   display: block;
   height: 3px;
   margin-top: 4px;
-  background: #1f6b4a;
+  background: #0f294a;
   border-radius: 99px;
 }
 
@@ -743,7 +749,7 @@ body {
 }
 
 .sp-preview-pane {
-  background: #fffdf9;
+  background: #ffffff;
   border: 1px solid var(--admin-line);
   border-radius: 12px;
   padding: 1rem;
@@ -795,8 +801,8 @@ body {
 }
 
 .sp-plan-card.is-active {
-  border-color: #1f6b4a;
-  box-shadow: inset 0 0 0 1px #1f6b4a;
+  border-color: #0f294a;
+  box-shadow: inset 0 0 0 1px #0f294a;
 }
 
 .sp-location {
@@ -843,20 +849,20 @@ body {
 
 .sp-usage {
   height: 8px;
-  background: #e3e3e3;
+  background: #e2e8f0;
   border-radius: 99px;
   overflow: hidden;
 }
 
 .sp-usage div {
   height: 100%;
-  background: #1f6b4a;
+  background: #0f294a;
 }
 
 .sp-hero-cart {
   min-width: 0;
   max-width: 100%;
-  background: #fffdf9;
+  background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 22px;
   padding: 1rem 1rem 1.05rem;
@@ -892,7 +898,7 @@ body {
 .sp-feature-icon {
   width: 36px;
   height: 36px;
-  color: #1f6b4a;
+  color: #0f294a;
 }
 
 .sp-order-card {
@@ -909,7 +915,8 @@ body {
   padding: 0.2rem 0.7rem;
   border-radius: 999px;
   background: var(--primary-soft);
-  color: #165138;
+  color: #0f294a;
+  border: 1px solid var(--primary-soft-border);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -935,8 +942,8 @@ body {
 }
 
 .sp-plan-marketing.is-popular {
-  border-color: #1f6b4a;
-  box-shadow: 0 0 0 1px #1f6b4a, var(--card-shadow);
+  border-color: #0f294a;
+  box-shadow: 0 0 0 1px #0f294a, var(--card-shadow);
 }
 
 .sp-plan-marketing ul {
@@ -964,7 +971,7 @@ body {
   min-height: 24px;
   padding: 0 0.55rem;
   border-radius: 999px;
-  background: #1f6b4a;
+  background: #0f294a;
   color: white;
   font-size: 0.72rem;
   font-weight: 700;

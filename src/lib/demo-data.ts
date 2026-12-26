@@ -59,7 +59,7 @@ export function demoConfig(): ShopConfig {
       timeLabel: "Time",
       locationLabel: "Pickup location",
       zipLabel: "Delivery ZIP code",
-      accentColor: "#1f6b4a",
+      accentColor: "#0f294a",
       required: true,
     },
     autoTagOrders: true,

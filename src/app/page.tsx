@@ -126,8 +126,8 @@ function MarketingHome() {
       <main>
         <section className="sp-container grid gap-8 py-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:py-10">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#1f6b4a]">For bakeries, florists, and local kitchens</p>
-            <h1 className="sp-display sp-hero-title mt-3 text-[#1c1915]">
+            <p className="text-sm font-semibold text-[#0F294A]">For bakeries, florists, and local kitchens</p>
+            <h1 className="sp-display sp-hero-title mt-3 text-[#0F172A]">
               Let shoppers pick a pickup or delivery time before they pay.
             </h1>
             <p className="sp-copy mt-4">
@@ -142,7 +142,7 @@ function MarketingHome() {
                 Try live demo
               </Link>
             </div>
-            <p className="mt-4 max-w-[56ch] text-sm text-[#5e574f]">
+            <p className="mt-4 max-w-[56ch] text-sm text-[#475569]">
               14-day free trial on every plan. Starter is $9.99/mo after that. Growth is $19.99/mo.
             </p>
           </div>
@@ -165,7 +165,7 @@ function MarketingHome() {
           </div>
         </section>
 
-        <section className="bg-[#fffdf9] py-16">
+        <section className="bg-[#F6F8FB] py-16">
           <div className="sp-container grid gap-8 md:grid-cols-2">
             {features.map((feature) => (
               <div key={feature.title} className="min-w-0">
@@ -184,12 +184,12 @@ function MarketingHome() {
                 filter.
               </p>
               <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-                <div className="rounded-xl border border-[#e4ddd3] bg-[#fffdf9] px-3 py-2">
-                  <dt className="text-[#5e574f]">Note attribute</dt>
+                <div className="rounded-xl border border-[#DCE3EC] bg-[#FFFFFF] px-3 py-2">
+                  <dt className="text-[#475569]">Note attribute</dt>
                   <dd className="sp-tabular mt-1 font-semibold">Pickup: Sun Dec 27 · 10:00 AM</dd>
                 </div>
-                <div className="rounded-xl border border-[#e4ddd3] bg-[#fffdf9] px-3 py-2">
-                  <dt className="text-[#5e574f]">Order tag</dt>
+                <div className="rounded-xl border border-[#DCE3EC] bg-[#FFFFFF] px-3 py-2">
+                  <dt className="text-[#475569]">Order tag</dt>
                   <dd className="mt-1 font-semibold">Tag: slotpicker-pickup</dd>
                 </div>
               </dl>
@@ -213,12 +213,12 @@ function MarketingHome() {
                     <h3 className="text-lg font-semibold">{plan.name}</h3>
                     {plan.popular ? <span className="sp-badge">Most popular</span> : null}
                   </div>
-                  <p className="sp-price mt-2 text-3xl font-semibold text-[#1f6b4a]">{plan.price}</p>
-                  <p className="mt-1 text-sm font-medium text-[#1c1915]">14-day free trial</p>
+                  <p className="sp-price mt-2 text-3xl font-semibold text-[#0F294A]">{plan.price}</p>
+                  <p className="mt-1 text-sm font-medium text-[#0F172A]">14-day free trial</p>
                   <ul>
                     {plan.bullets.map((bullet) => (
                       <li key={bullet}>
-                        <span aria-hidden="true" className="text-[#1f6b4a]">
+                        <span aria-hidden="true" className="text-[#0F294A]">
                           ✓
                         </span>
                         <span>{bullet}</span>
