@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StorefrontPreview } from "./StorefrontPreview";
 import type { Booking, PlanDefinition, PlanId, ShopConfig, Weekday } from "@/lib/types";
@@ -97,6 +98,23 @@ function formatTime(time: string) {
   const suffix = hours >= 12 ? "PM" : "AM";
   const hour = hours % 12 === 0 ? 12 : hours % 12;
   return `${hour}:${String(minutes).padStart(2, "0")} ${suffix}`;
+}
+
+function addMinutes(time: string, minutesToAdd: number) {
+  const [hours, minutes] = time.split(":").map(Number);
+  const total = hours * 60 + minutes + minutesToAdd;
+  const nextHours = Math.floor(total / 60);
+  const nextMinutes = total % 60;
+  return `${String(nextHours).padStart(2, "0")}:${String(nextMinutes).padStart(2, "0")}`;
+}
+
+function shortDay(iso: string) {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
 }
 
 export function MerchantDashboard({
@@ -197,7 +215,7 @@ export function MerchantDashboard({
     const dates = new Map<string, Map<string, Booking[]>>();
     for (const booking of bookings) {
       const slots = dates.get(booking.date) ?? new Map<string, Booking[]>();
-      const key = `${booking.time}|${booking.method}`;
+      const key = booking.time;
       slots.set(key, [...(slots.get(key) ?? []), booking]);
       dates.set(booking.date, slots);
     }
@@ -282,32 +300,54 @@ export function MerchantDashboard({
       <div className="sp-preview-label">Live cart preview</div>
       <p>This is the picker shoppers see. It updates as you edit hours, slots, and colors.</p>
       <StorefrontPreview
+        key={tab === "Delivery" ? "delivery-preview" : "pickup-preview"}
         shop={config.shop}
         heading={config.appearance.heading}
         accent={config.appearance.accentColor}
         required={config.appearance.required}
         config={config}
         zipValidation={data.planDetails.zipValidation}
+        preferredMethod={tab === "Delivery" ? "delivery" : "pickup"}
+        initialZip={tab === "Delivery" ? "74501" : undefined}
+        compact
       />
     </aside>
   );
 
   return (
     <div className="sp-admin">
+      {data.demo ? (
+        <div className="sp-demo-banner">
+          <p>Demo Mode · Sweet Crust Bakery</p>
+          <div className="sp-demo-banner-actions">
+            <Link href="/" className="sp-btn-secondary">
+              ← Back to site
+            </Link>
+            <Link href="/#waitlist" className="sp-btn">
+              Join early access
+            </Link>
+          </div>
+        </div>
+      ) : null}
       <header className="sp-admin-top">
         <div className="sp-admin-top-inner">
           <div>
-            <p className="sp-kicker">{data.demo ? "Demo Mode · Sweet Crust Bakery" : data.shop}</p>
+            <p className="sp-kicker">{data.demo ? "Sweet Crust Bakery admin" : data.shop}</p>
             <h1>SlotPicker</h1>
           </div>
           <button className="sp-btn" onClick={() => void save()} disabled={saving}>
             {saving ? "Saving…" : "Save"}
           </button>
         </div>
-        <nav className="sp-admin-tabs">
+        <nav className="sp-admin-tabs" role="tablist" aria-label="SlotPicker admin">
           {TABS.map((item) => (
             <button
               key={item}
+              type="button"
+              role="tab"
+              id={`tab-${item}`}
+              aria-selected={tab === item}
+              aria-controls={`panel-${item}`}
               className={tab === item ? "is-active" : ""}
               onClick={() => setTab(item)}
             >
@@ -318,10 +358,14 @@ export function MerchantDashboard({
       </header>
 
       <main className="sp-admin-main">
-        {status ? <p className="sp-status">{status}</p> : null}
+        {status ? (
+          <p className="sp-status" aria-live="polite">
+            {status}
+          </p>
+        ) : null}
 
         {tab === "Overview" ? (
-          <div className="sp-overview">
+          <div className="sp-overview" role="tabpanel" id="panel-Overview" aria-labelledby="tab-Overview">
             <section className="sp-panel">
               <div className="sp-panel-head">
                 <div>
@@ -336,7 +380,7 @@ export function MerchantDashboard({
                 <li className={hoursReady ? "is-done" : ""}>
                   <strong>1. Configure hours & slots</strong>
                   <span>Set pickup and delivery days, slot length, and blackout dates.</span>
-                  <button className="sp-btn-secondary" onClick={() => setTab("Pickup")}>
+                  <button className="sp-btn-secondary sp-btn-auto" onClick={() => setTab("Pickup")}>
                     Open hours
                   </button>
                 </li>
@@ -362,8 +406,9 @@ export function MerchantDashboard({
                 <li className={cartVerified ? "is-done" : ""}>
                   <strong>3. Verify on cart</strong>
                   <span>Add a product, pick a time, and confirm the summary appears above checkout.</span>
-                  <label className="sp-check">
+                  <label className="sp-check" htmlFor="verified-cart">
                     <input
+                      id="verified-cart"
                       type="checkbox"
                       checked={cartVerified}
                       onChange={(event) => {
@@ -382,15 +427,17 @@ export function MerchantDashboard({
             </section>
 
             <section className="sp-panel">
-              <div className="sp-panel-head">
+              <div className="sp-schedule-head">
                 <div>
                   <h2>Upcoming schedule</h2>
                   <p>Orders grouped by day and time so the counter knows what is due next.</p>
                 </div>
-                <div className="sp-filters">
+                <div className="sp-filters" role="group" aria-label="Filter upcoming orders">
                   {(["all", "pickup", "delivery"] as const).map((value) => (
                     <button
                       key={value}
+                      type="button"
+                      aria-pressed={filter === value}
                       className={filter === value ? "is-active" : ""}
                       onClick={() => setFilter(value)}
                     >
@@ -407,28 +454,32 @@ export function MerchantDashboard({
                     <div key={group.date} className="sp-day">
                       <h3>{formatDay(group.date)}</h3>
                       {group.slots.map(([key, bookings]) => {
-                        const method = bookings[0].method;
-                        const capacity =
-                          method === "pickup" ? config.maxOrdersPerSlot : config.maxDeliveriesPerSlot;
-                        const pct = Math.min(100, Math.round((bookings.length / capacity) * 100));
+                        const pickups = bookings.filter((booking) => booking.method === "pickup").length;
+                        const deliveries = bookings.filter((booking) => booking.method === "delivery").length;
+                        const end = addMinutes(bookings[0].time, config.slotLengthMinutes);
                         return (
                           <article key={key} className="sp-slot-row">
                             <div className="sp-slot-meta">
-                              <strong>{formatTime(bookings[0].time)}</strong>
-                              <span className={`sp-pill ${method}`}>
-                                {method === "pickup" ? "Pickup" : "Delivery"}
-                              </span>
-                              <span className="sp-capacity">
-                                {bookings.length}/{capacity}
-                                <i style={{ width: `${pct}%` }} />
+                              <strong className="sp-tabular">
+                                {shortDay(group.date)} · {formatTime(bookings[0].time)} – {formatTime(end)}
+                              </strong>
+                              <span className="sp-muted">
+                                {pickups} pickup{pickups === 1 ? "" : "s"} · {deliveries}{" "}
+                                {deliveries === 1 ? "delivery" : "deliveries"}
                               </span>
                             </div>
                             <ul>
                               {bookings.map((booking) => (
                                 <li key={booking.orderId}>
-                                  <span>{booking.orderName}</span>
-                                  <span>{booking.customerName || "Customer"}</span>
+                                  <span>
+                                    <strong>{booking.customerName || "Customer"}</strong>
+                                    <br />
+                                    {booking.items || booking.orderName}
+                                  </span>
                                   <span>{booking.locationName || booking.zip || ""}</span>
+                                  <span className={`sp-pill ${booking.method}`}>
+                                    {booking.method === "pickup" ? "Pickup" : "Delivery"}
+                                  </span>
                                 </li>
                               ))}
                             </ul>
@@ -444,10 +495,11 @@ export function MerchantDashboard({
         ) : null}
 
         {tab === "Pickup" ? (
-          <div className="sp-settings-grid">
+          <div className="sp-settings-grid" role="tabpanel" id="panel-Pickup" aria-labelledby="tab-Pickup">
             <section className="sp-panel sp-stack">
-              <label className="sp-check">
+              <label className="sp-check" htmlFor="pickup-enabled">
                 <input
+                  id="pickup-enabled"
                   type="checkbox"
                   checked={config.pickupEnabled}
                   onChange={(event) => setConfig({ ...config, pickupEnabled: event.target.checked })}
@@ -496,8 +548,9 @@ export function MerchantDashboard({
                       setConfig({ ...config, locations });
                     }}
                   />
-                  <label className="sp-check">
+                  <label className="sp-check" htmlFor={`location-active-${location.id}`}>
                     <input
+                      id={`location-active-${location.id}`}
                       type="checkbox"
                       checked={location.active}
                       onChange={(event) => {
@@ -602,10 +655,11 @@ export function MerchantDashboard({
         ) : null}
 
         {tab === "Delivery" ? (
-          <div className="sp-settings-grid">
+          <div className="sp-settings-grid" role="tabpanel" id="panel-Delivery" aria-labelledby="tab-Delivery">
             <section className="sp-panel sp-stack">
-              <label className="sp-check">
+              <label className="sp-check" htmlFor="delivery-enabled">
                 <input
+                  id="delivery-enabled"
                   type="checkbox"
                   checked={config.deliveryEnabled}
                   onChange={(event) => setConfig({ ...config, deliveryEnabled: event.target.checked })}
@@ -675,7 +729,7 @@ export function MerchantDashboard({
         ) : null}
 
         {tab === "Appearance" ? (
-          <div className="sp-settings-grid">
+          <div className="sp-settings-grid" role="tabpanel" id="panel-Appearance" aria-labelledby="tab-Appearance">
             <section className="sp-panel sp-stack">
               <Field label="Widget heading">
                 <input
@@ -726,8 +780,9 @@ export function MerchantDashboard({
                   }
                 />
               </Field>
-              <label className="sp-check">
+              <label className="sp-check" htmlFor="require-slot">
                 <input
+                  id="require-slot"
                   type="checkbox"
                   checked={config.appearance.required}
                   onChange={(event) =>
@@ -745,7 +800,12 @@ export function MerchantDashboard({
         ) : null}
 
         {tab === "Billing" ? (
-          <section className="sp-panel sp-stack">
+          <section
+            className="sp-panel sp-stack"
+            role="tabpanel"
+            id="panel-Billing"
+            aria-labelledby="tab-Billing"
+          >
             <h2>
               Current plan: {data.planDetails.name} · {data.planDetails.price}/mo
             </h2>
@@ -753,30 +813,34 @@ export function MerchantDashboard({
               {data.planDetails.trialDays}-day free trial on every plan. Billing is handled by Shopify
               Managed Pricing.
             </p>
-            <p className="sp-muted">
-              {data.monthlyCount} pickup/delivery orders this month
-              {usageLimit ? ` of ${usageLimit}` : " · unlimited"}
+            <p className="sp-muted sp-tabular">
+              {data.monthlyCount} orders this month
+              {usageLimit ? ` of ${usageLimit}` : " · Unlimited"}
             </p>
-            <div className="sp-usage">
-              <div style={{ width: `${usagePct}%` }} />
-            </div>
+            {usageLimit ? (
+              <div className="sp-usage">
+                <div style={{ width: `${usagePct}%` }} />
+              </div>
+            ) : null}
             <div className="sp-fields">
-              <div className="sp-plan-card">
+              <div className={`sp-plan-card${data.plan === "starter" ? " is-active" : ""}`}>
                 <strong>Starter · $9.99/mo</strong>
+                {data.plan === "starter" ? <span className="sp-pill active-plan">Active plan</span> : null}
                 <span className="sp-muted">14-day free trial</span>
                 <span className="sp-muted">
                   Up to 300 orders/mo, ZIP checks, prep time, cutoff, blackout dates, and order tags.
                 </span>
               </div>
-              <div className="sp-plan-card">
+              <div className={`sp-plan-card${data.plan === "growth" ? " is-active" : ""}`}>
                 <strong>Growth · $19.99/mo</strong>
+                {data.plan === "growth" ? <span className="sp-pill active-plan">Active plan</span> : null}
                 <span className="sp-muted">14-day free trial</span>
                 <span className="sp-muted">
                   Unlimited orders, multiple pickup locations, slot capacity caps, and priority support.
                 </span>
               </div>
             </div>
-            <a className="sp-btn" href={data.pricingUrl} target="_blank" rel="noreferrer">
+            <a className="sp-btn sp-btn-auto" href={data.pricingUrl} target="_blank" rel="noreferrer">
               Manage Plan in Shopify
             </a>
           </section>
@@ -824,8 +888,9 @@ function HoursEditor({
               onChange({ ...hours, [day]: { ...hours[day], end: event.target.value } })
             }
           />
-          <label className="sp-check">
+          <label className="sp-check" htmlFor={`hours-open-${day}`}>
             <input
+              id={`hours-open-${day}`}
               type="checkbox"
               checked={hours[day].enabled}
               onChange={(event) =>

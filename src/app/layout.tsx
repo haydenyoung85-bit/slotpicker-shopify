@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
@@ -10,11 +11,13 @@ import "./globals.css";
 const sourceSans = Source_Sans_3({
   variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const fraunces = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
+  weight: ["500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -44,13 +47,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const apiKey = process.env.SHOPIFY_API_KEY || process.env.NEXT_PUBLIC_SHOPIFY_API_KEY || "";
+  const headerList = await headers();
+  const loadAppBridge = headerList.get("x-slotpicker-embedded") === "1";
 
   return (
     <html lang="en" className={`${sourceSans.variable} ${fraunces.variable} h-full antialiased`}>
       <head>
-        {apiKey ? (
+        {loadAppBridge && apiKey ? (
           <>
             <meta name="shopify-api-key" content={apiKey} />
             <Script

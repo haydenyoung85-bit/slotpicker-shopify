@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const config = await getConfig(auth.shop);
   const bookings = (await listBookings(auth.shop)).filter((booking) => !booking.cancelled);
   const month = new Date().toISOString().slice(0, 7);
-  const monthlyCount = await getMonthlyCount(auth.shop, month);
+  const monthlyCount = auth.demo ? 142 : await getMonthlyCount(auth.shop, month);
   const plan = auth.demo ? "growth" : await getActivePlan(auth.shop);
 
   return NextResponse.json({

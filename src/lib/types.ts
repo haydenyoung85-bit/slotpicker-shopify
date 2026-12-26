@@ -73,6 +73,7 @@ export type Booking = {
   locationName?: string;
   zip?: string;
   customerName?: string;
+  items?: string;
   cancelled: boolean;
   createdAt: string;
 };
