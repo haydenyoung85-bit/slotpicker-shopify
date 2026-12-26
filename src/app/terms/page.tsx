@@ -1,4 +1,12 @@
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { marketingMetadata } from "@/lib/site";
+
+export const metadata = marketingMetadata({
+  title: "Terms of Service | SlotPicker",
+  description:
+    "Terms for SlotPicker pickup and delivery scheduling. Starter and Growth both include a 14-day free trial, then $9.99/mo or $19.99/mo.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import Script from "next/script";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
@@ -14,9 +15,27 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "SlotPicker: Pickup & Delivery",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "SlotPicker: Pickup & Delivery",
+    absolute: "SlotPicker: Pickup & Delivery",
+  },
   description:
-    "Local pickup and delivery scheduling for Shopify bakeries, florists, restaurants, and meal-prep shops.",
+    "Local pickup and delivery scheduling for Shopify bakeries, florists, restaurants, and meal-prep shops. 14-day free trial, then Starter $9.99/mo or Growth $19.99/mo.",
+  openGraph: {
+    title: "SlotPicker: Pickup & Delivery",
+    description:
+      "Local pickup and delivery scheduling for Shopify bakeries, florists, restaurants, and meal-prep shops. 14-day free trial, then Starter $9.99/mo or Growth $19.99/mo.",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "SlotPicker: Pickup & Delivery",
+    description:
+      "Local pickup and delivery scheduling for Shopify bakeries, florists, restaurants, and meal-prep shops. 14-day free trial, then Starter $9.99/mo or Growth $19.99/mo.",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
