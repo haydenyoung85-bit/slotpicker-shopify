@@ -101,5 +101,8 @@ describe("marketing copy", () => {
       expect(read(file), file).toContain("WaitlistCta");
     }
     expect(read("src/app/layout.tsx")).toContain("@vercel/analytics/next");
+    expect(read("src/app/layout.tsx")).toContain(
+      'google: "g0f8C9L4Q5FgH6vweN7a04W4dB33eNSi1xeQ7WuUAig"',
+    );
   });
 });

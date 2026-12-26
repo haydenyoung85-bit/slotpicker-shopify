@@ -39,6 +39,9 @@ export const metadata: Metadata = {
     description:
       "Local pickup and delivery scheduling for Shopify bakeries, florists, restaurants, and meal-prep shops. 14-day free trial, then Starter $9.99/mo or Growth $19.99/mo.",
   },
+  verification: {
+    google: "g0f8C9L4Q5FgH6vweN7a04W4dB33eNSi1xeQ7WuUAig",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
