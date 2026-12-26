@@ -59,7 +59,7 @@ describe("slot generation", () => {
       config,
       method: "pickup",
       date: config.pickupBlackouts[0],
-      plan: "free",
+      plan: "starter",
       bookedByTime: {},
       now: new Date("2026-12-24T15:00:00.000Z"),
     });

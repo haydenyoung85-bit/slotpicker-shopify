@@ -11,7 +11,11 @@ export const metadata: Metadata = {
 
 const rows = [
   ["Best fit", "Small local shops that need a cart time picker", "Broader pickup, delivery, and rates setups"],
-  ["Starting price", "Free plan, then $9.99/mo", "Often starts higher; confirm current Zapiet pricing"],
+  [
+    "Starting price",
+    "14-day free trial, then $9.99/mo or $19.99/mo",
+    "Often starts higher; confirm current Zapiet and Bird pricing",
+  ],
   ["Shopper flow", "Pickup or delivery, day strip, time, auto-save", "Full calendar and rate tools, depending on plan"],
   ["Admin", "Hours, ZIPs, blackouts, and a day schedule", "Deeper delivery rules and shipping controls"],
   ["Theme setup", "Online Store 2.0 app embed and cart block", "Theme app tools on current Zapiet versions"],

@@ -12,19 +12,15 @@ import {
 
 const plans = [
   {
-    name: "Free",
-    price: "$0",
-    detail: "Up to 30 pickup or delivery orders a month, one location, and blackout dates.",
-  },
-  {
     name: "Starter",
     price: "$9.99/mo",
-    detail: "Up to 300 orders, ZIP checks, prep time, same-day cutoff, and order tags.",
+    detail:
+      "Up to 300 pickup or delivery orders/mo, ZIP checks, prep time, same-day cutoff, blackout dates, and order tags.",
   },
   {
     name: "Growth",
     price: "$19.99/mo",
-    detail: "Unlimited orders, more pickup spots, slot capacity, and priority support.",
+    detail: "Unlimited orders, multiple pickup locations, slot capacity caps, and priority support.",
   },
 ];
 
@@ -53,7 +49,9 @@ function MarketingHome() {
                 Compare with Zapiet
               </Link>
             </div>
-            <p className="mt-4 text-sm text-[#6b645c]">Free plan available. Paid plans start at $9.99/mo.</p>
+            <p className="mt-4 text-sm text-[#6b645c]">
+              14-day free trial on every plan. Starter is $9.99/mo after that.
+            </p>
           </div>
           <div className="sp-hero-cart">
             <header>
@@ -92,11 +90,15 @@ function MarketingHome() {
 
         <section className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="sp-display text-3xl">Simple pricing</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <p className="mt-2 text-[#6b645c]">
+            14-day free trial on every plan — no forever-free cap.
+          </p>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
             {plans.map((plan) => (
               <div key={plan.name} className="sp-card p-5">
                 <h3 className="font-semibold">{plan.name}</h3>
                 <p className="mt-2 text-2xl font-semibold text-[#1f6b4a]">{plan.price}</p>
+                <p className="mt-1 text-sm font-medium text-[#1c1915]">14-day free trial</p>
                 <p className="mt-3 text-sm text-[#6b645c]">{plan.detail}</p>
               </div>
             ))}

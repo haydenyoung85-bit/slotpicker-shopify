@@ -30,14 +30,11 @@ The app uses an Online Store 2.0 Theme App Extension app embed and cart block so
 
 ## Pricing plan descriptions
 
-### Free
-Up to 30 pickup/delivery orders per month, 1 location, date and time picker, and blackout dates.
-
 ### Starter — $9.99/month
-Up to 300 orders per month, local delivery ZIP code validation, prep/lead time, same-day cutoff, and automatic order tagging.
+14-day free trial. Up to 300 pickup or delivery orders per month, ZIP checks, prep time, same-day cutoff, blackout dates, and order tags.
 
 ### Growth — $19.99/month
-Unlimited orders, multiple pickup locations, max orders per time slot, and priority support.
+14-day free trial. Unlimited orders, multiple pickup locations, slot capacity caps, and priority support.
 
 Billing is handled by Shopify Managed Pricing.
 

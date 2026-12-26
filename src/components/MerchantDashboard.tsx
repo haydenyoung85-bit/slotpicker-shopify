@@ -746,13 +746,35 @@ export function MerchantDashboard({
 
         {tab === "Billing" ? (
           <section className="sp-panel sp-stack">
-            <h2>Current plan: {data.planDetails.name}</h2>
+            <h2>
+              Current plan: {data.planDetails.name} · {data.planDetails.price}/mo
+            </h2>
+            <p className="sp-muted">
+              {data.planDetails.trialDays}-day free trial on every plan. Billing is handled by Shopify
+              Managed Pricing.
+            </p>
             <p className="sp-muted">
               {data.monthlyCount} pickup/delivery orders this month
               {usageLimit ? ` of ${usageLimit}` : " · unlimited"}
             </p>
             <div className="sp-usage">
               <div style={{ width: `${usagePct}%` }} />
+            </div>
+            <div className="sp-fields">
+              <div className="sp-plan-card">
+                <strong>Starter · $9.99/mo</strong>
+                <span className="sp-muted">14-day free trial</span>
+                <span className="sp-muted">
+                  Up to 300 orders/mo, ZIP checks, prep time, cutoff, blackout dates, and order tags.
+                </span>
+              </div>
+              <div className="sp-plan-card">
+                <strong>Growth · $19.99/mo</strong>
+                <span className="sp-muted">14-day free trial</span>
+                <span className="sp-muted">
+                  Unlimited orders, multiple pickup locations, slot capacity caps, and priority support.
+                </span>
+              </div>
             </div>
             <a className="sp-btn" href={data.pricingUrl} target="_blank" rel="noreferrer">
               Manage Plan in Shopify

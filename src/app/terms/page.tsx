@@ -21,8 +21,8 @@ export default function TermsPage() {
           <h2 className="text-lg font-semibold text-[#202223]">Plans and billing</h2>
           <p>
             Paid plans are billed through Shopify Managed Pricing. Merchants can change or cancel
-            a plan from Shopify Admin. Free and paid limits are described on the SlotPicker
-            pricing page.
+            a plan from Shopify Admin. Starter and Growth both include a 14-day free trial, and
+            plan limits are described on the SlotPicker pricing page.
           </p>
           <h2 className="text-lg font-semibold text-[#202223]">Merchant responsibilities</h2>
           <p>

@@ -392,6 +392,14 @@ body {
   color: var(--admin-muted);
 }
 
+.sp-plan-card {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+}
+
 .sp-location {
   display: grid;
   gap: 0.5rem;
