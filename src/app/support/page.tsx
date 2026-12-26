@@ -14,16 +14,16 @@ export default function SupportPage() {
       <SiteHeader />
       <main className="sp-container py-12">
         <h1 className="sp-display sp-hero-title">Support & setup</h1>
-        <p className="mt-3 text-[#5e574f]">
+        <p className="mt-3 text-[#475569]">
           Need help? Email{" "}
-          <a className="text-[#1f6b4a]" href="mailto:support@deployvet.com">
+          <a className="text-[#0F294A]" href="mailto:support@deployvet.com">
             support@deployvet.com
           </a>
           .
         </p>
 
         <h2 className="mt-8 text-xl font-semibold">Theme Editor installation</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-[#5e574f]">
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-[#475569]">
           <li>Install SlotPicker and open the app in Shopify Admin.</li>
           <li>Configure pickup hours, delivery ZIPs, and blackout dates, then click Save.</li>
           <li>In the SlotPicker admin, click Install / repair storefront widget.</li>
@@ -34,25 +34,25 @@ export default function SupportPage() {
         </ol>
 
         <h2 className="mt-8 text-xl font-semibold">FAQ</h2>
-        <div className="mt-3 space-y-4 text-sm leading-6 text-[#5e574f]">
+        <div className="mt-3 space-y-4 text-sm leading-6 text-[#475569]">
           <p>
-            <strong className="text-[#1c1915]">Does SlotPicker work with Online Store 2.0?</strong>
+            <strong className="text-[#0F172A]">Does SlotPicker work with Online Store 2.0?</strong>
             <br />
             Yes. SlotPicker ships a Theme App Extension app embed and cart block. After install, the
             admin can also register the storefront widget script when the shop allows it.
           </p>
           <p>
-            <strong className="text-[#1c1915]">Can I try it without a store?</strong>
+            <strong className="text-[#0F172A]">Can I try it without a store?</strong>
             <br />
             Yes. Open the live admin demo to preview Sweet Crust Bakery sample data.
           </p>
           <p>
-            <strong className="text-[#1c1915]">How do I change plans?</strong>
+            <strong className="text-[#0F172A]">How do I change plans?</strong>
             <br />
             Use Billing → Manage Plan in Shopify. Plans are handled by Shopify Managed Pricing.
           </p>
           <p>
-            <strong className="text-[#1c1915]">What happens if a slot is full?</strong>
+            <strong className="text-[#0F172A]">What happens if a slot is full?</strong>
             <br />
             On the Growth plan, maxed-out slots show as Full and cannot be selected.
           </p>

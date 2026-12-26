@@ -103,7 +103,7 @@ export function StorefrontPreview({
   const [remote, setRemote] = useState<PublicishConfig | null>(null);
   const live = config ?? remote;
   const appearance = live?.appearance;
-  const accentColor = accent || appearance?.accentColor || "#1f6b4a";
+  const accentColor = accent || appearance?.accentColor || "#0f294a";
   const title = heading || appearance?.heading || "Choose pickup or local delivery";
   const zipNeed =
     zipValidation ??

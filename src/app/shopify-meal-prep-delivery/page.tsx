@@ -71,12 +71,12 @@ export default function ShopifyMealPrepDeliveryPage() {
     <div className="sp-site">
       <SiteHeader />
       <main className="sp-container py-14">
-        <p className="text-sm font-semibold text-[#1f6b4a]">For meal-prep kitchens</p>
+        <p className="text-sm font-semibold text-[#0F294A]">For meal-prep kitchens</p>
         <h1 className="sp-display mt-3 max-w-3xl sp-hero-title">
           Thursday&apos;s prep list is already printed, and a Friday order still asks for Sunday
           delivery
         </h1>
-        <p className="mt-4 max-w-3xl text-lg text-[#5e574f]">
+        <p className="mt-4 max-w-3xl text-lg text-[#475569]">
           A weekly meal-prep kitchen cooks to a cutoff. Orders that arrive after it, or that never
           say pickup versus delivery, land on the wrong drop day. SlotPicker lets the customer choose
           Store Pickup or Local Delivery on the cart, tap a day on the 7-day strip, and pick a
@@ -102,16 +102,16 @@ export default function ShopifyMealPrepDeliveryPage() {
           <div className="min-w-0 overflow-x-auto">
             <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#e4ddd3]">
+                <tr className="border-b border-[#DCE3EC]">
                   <th className="py-3 pr-4">Meal-prep kitchen situation</th>
                   <th className="py-3">How SlotPicker handles it</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map(([situation, handling]) => (
-                  <tr key={situation} className="border-b border-[#e4ddd3] align-top">
+                  <tr key={situation} className="border-b border-[#DCE3EC] align-top">
                     <td className="py-3 pr-4 font-medium">{situation}</td>
-                    <td className="py-3 text-[#1c1915]">{handling}</td>
+                    <td className="py-3 text-[#0F172A]">{handling}</td>
                   </tr>
                 ))}
               </tbody>
@@ -129,12 +129,12 @@ export default function ShopifyMealPrepDeliveryPage() {
         <section className="mt-16 grid gap-10">
           <article>
             <h2 className="sp-display sp-h2">Late orders that slip past the prep cutoff</h2>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               The kitchen buys and cooks for the orders it already has. An order placed Friday night
               for Sunday delivery, after the cutoff, is food you did not plan to make. Someone then
               has to message the customer and move them to the next drop.
             </p>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               Set the store prep time and the same-day cutoff so windows that are too soon are no
               longer offered. Black out cook days or closed days. This is one prep time for the
               store. If a family tray needs two days and a single bowl can go out tomorrow,
@@ -144,12 +144,12 @@ export default function ShopifyMealPrepDeliveryPage() {
           </article>
           <article>
             <h2 className="sp-display sp-h2">Sunday and Wednesday drops mixed into one list</h2>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               Two drop days a week only works if the bags are packed by day and window. When the day
               is buried in order notes, Sunday&apos;s deliveries and Wednesday&apos;s pickups get
               sorted by hand, often the night before.
             </p>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               Upcoming orders in admin group by day and slot, with pickup and delivery marked. Order
               tags carry the slot onto the Shopify order, so the Sunday list and the Wednesday list
               can be pulled apart before packing starts. On Growth, a slot cap stops a drop window
@@ -161,17 +161,17 @@ export default function ShopifyMealPrepDeliveryPage() {
             <h2 className="sp-display sp-h2">
               Customers who never say whether they are picking up or getting a delivery
             </h2>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               A meal-prep order with a day but no method is still a guess. The bag might be waiting
               at the kitchen while the customer expects a drop, or sitting on a route when they
               planned to collect it.
             </p>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               The Pickup/Delivery icon toggle asks for the method on the cart, then the day, then the
               time. Pickup uses your pickup hours. Delivery uses ZIP checks, so an address outside
               the drop area is not offered a delivery slot. The method saves with the date and time.
             </p>
-            <p className="mt-3 max-w-3xl text-[#5e574f]">
+            <p className="mt-3 max-w-3xl text-[#475569]">
               SlotPicker is a cart picker. It does not add checkout validation. If a customer pays
               with an accelerated checkout button that skips the cart, they can skip the picker too.
             </p>
@@ -182,9 +182,9 @@ export default function ShopifyMealPrepDeliveryPage() {
           <h2 className="sp-display sp-h2">Meal-prep questions</h2>
           <div className="mt-6 grid gap-6">
             {faqs.map((faq) => (
-              <div key={faq.q} className="border-b border-[#e4ddd3] pb-6">
-                <h3 className="font-semibold text-[#1c1915]">{faq.q}</h3>
-                <p className="mt-2 max-w-3xl text-[#5e574f]">{faq.a}</p>
+              <div key={faq.q} className="border-b border-[#DCE3EC] pb-6">
+                <h3 className="font-semibold text-[#0F172A]">{faq.q}</h3>
+                <p className="mt-2 max-w-3xl text-[#475569]">{faq.a}</p>
               </div>
             ))}
           </div>
@@ -192,7 +192,7 @@ export default function ShopifyMealPrepDeliveryPage() {
 
         <section className="sp-card mt-16 p-6 sm:p-8">
           <h2 className="sp-display sp-h2">Open the demo, then start the trial</h2>
-          <p className="mt-3 max-w-2xl text-[#5e574f]">
+          <p className="mt-3 max-w-2xl text-[#475569]">
             Open the demo, then install and use the 14-day free trial. Paid plans start at $9.99/mo.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -203,18 +203,18 @@ export default function ShopifyMealPrepDeliveryPage() {
               Homepage pricing
             </Link>
           </div>
-          <p className="mt-4 text-sm text-[#5e574f]">
+          <p className="mt-4 text-sm text-[#475569]">
             Also see the{" "}
             <Link
               href="/shopify-bakery-pickup"
-              className="text-[#1f6b4a] underline-offset-2 hover:underline"
+              className="text-[#0F294A] underline-offset-2 hover:underline"
             >
               bakery pickup and delivery date picker
             </Link>{" "}
             and the{" "}
             <Link
               href="/shopify-florist-delivery"
-              className="text-[#1f6b4a] underline-offset-2 hover:underline"
+              className="text-[#0F294A] underline-offset-2 hover:underline"
             >
               florist pickup and delivery date picker
             </Link>
