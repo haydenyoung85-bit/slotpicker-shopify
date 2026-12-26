@@ -1,9 +1,15 @@
+import { addDays } from "./hours";
 import { defaultWeeklyHours } from "./hours";
 import type { Booking, ShopConfig } from "./types";
 
 export const DEMO_SHOP = "sweet-crust-bakery.myshopify.com";
 
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export function demoConfig(): ShopConfig {
+  const today = todayIso();
   return {
     shop: DEMO_SHOP,
     shopName: "Sweet Crust Bakery",
@@ -40,8 +46,8 @@ export function demoConfig(): ShopConfig {
     pickupCutoff: "14:00",
     deliveryCutoff: "12:00",
     maxAdvanceDays: 14,
-    pickupBlackouts: ["2026-12-25"],
-    deliveryBlackouts: ["2026-12-25", "2026-12-31"],
+    pickupBlackouts: [addDays(today, 6)],
+    deliveryBlackouts: [addDays(today, 6), addDays(today, 12)],
     maxOrdersPerSlot: 6,
     maxDeliveriesPerSlot: 4,
     allowedZips: "74501, 74502, 745",
@@ -53,7 +59,7 @@ export function demoConfig(): ShopConfig {
       timeLabel: "Time",
       locationLabel: "Pickup location",
       zipLabel: "Delivery ZIP code",
-      accentColor: "#008060",
+      accentColor: "#1f6b4a",
       required: true,
     },
     autoTagOrders: true,
@@ -61,82 +67,85 @@ export function demoConfig(): ShopConfig {
 }
 
 export function demoBookings(): Booking[] {
+  const today = todayIso();
+  const tomorrow = addDays(today, 1);
+  const dayAfter = addDays(today, 2);
   return [
     {
       orderId: "1001",
       orderName: "#1001",
       shop: DEMO_SHOP,
       method: "pickup",
-      date: "2026-12-24",
+      date: today,
       time: "09:00",
       locationId: "downtown",
       locationName: "Downtown Bakery",
       customerName: "Maya Chen",
       cancelled: false,
-      createdAt: "2026-12-22T15:04:00.000Z",
+      createdAt: `${today}T15:04:00.000Z`,
     },
     {
       orderId: "1002",
       orderName: "#1002",
       shop: DEMO_SHOP,
       method: "pickup",
-      date: "2026-12-24",
+      date: today,
       time: "09:00",
       locationId: "downtown",
       locationName: "Downtown Bakery",
       customerName: "Luis Ortega",
       cancelled: false,
-      createdAt: "2026-12-22T16:11:00.000Z",
+      createdAt: `${today}T16:11:00.000Z`,
     },
     {
       orderId: "1003",
       orderName: "#1003",
       shop: DEMO_SHOP,
       method: "pickup",
-      date: "2026-12-24",
+      date: today,
       time: "10:00",
       locationId: "riverside",
       locationName: "Riverside Pickup Window",
       customerName: "Priya Shah",
       cancelled: false,
-      createdAt: "2026-12-23T11:20:00.000Z",
+      createdAt: `${today}T11:20:00.000Z`,
     },
     {
       orderId: "1004",
       orderName: "#1004",
       shop: DEMO_SHOP,
       method: "delivery",
-      date: "2026-12-24",
+      date: tomorrow,
       time: "11:00",
       zip: "74501",
       customerName: "Jordan Hale",
       cancelled: false,
-      createdAt: "2026-12-23T13:45:00.000Z",
+      createdAt: `${today}T13:45:00.000Z`,
     },
     {
       orderId: "1005",
       orderName: "#1005",
       shop: DEMO_SHOP,
       method: "delivery",
-      date: "2026-12-26",
+      date: dayAfter,
       time: "13:00",
       zip: "74502",
       customerName: "Elena Brooks",
       cancelled: false,
-      createdAt: "2026-12-23T18:02:00.000Z",
+      createdAt: `${today}T18:02:00.000Z`,
     },
     {
       orderId: "1006",
       orderName: "#1006",
       shop: DEMO_SHOP,
       method: "pickup",
-      date: "2026-12-26",
+      date: tomorrow,
       time: "08:00",
       locationId: "downtown",
       locationName: "Downtown Bakery",
       customerName: "Chris Nguyen",
       cancelled: false,
-      createdAt: "2026-12-23T19:30:00.000Z",
+      createdAt: `${today}T19:30:00.000Z`,
     },
   ];
 }

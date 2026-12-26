@@ -1,0 +1,252 @@
+[data-slotpicker] {
+  display: block;
+  margin: 16px 0;
+  font-family: inherit;
+}
+
+.slotpicker {
+  --sp-accent: #1f6b4a;
+  --sp-ink: #1c1915;
+  --sp-muted: #6b645c;
+  --sp-line: #e4ddd3;
+  --sp-paper: #fffdf9;
+  --sp-chip: #f6f1ea;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--sp-line);
+  border-radius: 16px;
+  background: var(--sp-paper);
+  color: var(--sp-ink);
+  font-family: inherit;
+  line-height: 1.4;
+}
+
+.slotpicker *,
+.slotpicker *::before,
+.slotpicker *::after {
+  box-sizing: border-box;
+}
+
+.slotpicker h3 {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.slotpicker-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--sp-chip);
+}
+
+.slotpicker-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--sp-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.slotpicker-toggle button svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.slotpicker-toggle button.is-active {
+  background: #fff;
+  color: var(--sp-ink);
+  box-shadow: 0 1px 2px rgba(28, 25, 21, 0.08);
+}
+
+.slotpicker-toggle button.is-active svg {
+  color: var(--sp-accent);
+}
+
+.slotpicker-label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--sp-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.slotpicker select,
+.slotpicker input[inputmode="numeric"] {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--sp-line);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.slotpicker-dates {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.slotpicker-dates button,
+.slotpicker-more {
+  flex: 0 0 auto;
+  min-width: 68px;
+  padding: 8px 10px;
+  border: 1px solid var(--sp-line);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.slotpicker-dates button span {
+  display: block;
+  color: var(--sp-muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.slotpicker-dates button strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.92rem;
+}
+
+.slotpicker-dates button.is-active,
+.slotpicker-more.is-active {
+  border-color: var(--sp-accent);
+  box-shadow: inset 0 0 0 1px var(--sp-accent);
+}
+
+.slotpicker-more {
+  display: block;
+  position: relative;
+  width: 100%;
+  margin-bottom: 12px;
+  color: var(--sp-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.slotpicker-more-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.slotpicker-more-wrap .slotpicker-more {
+  margin-bottom: 0;
+}
+
+.slotpicker-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.slotpicker-note {
+  margin: 0 0 12px;
+  color: var(--sp-muted);
+  font-size: 0.82rem;
+}
+
+.slotpicker-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.slotpicker-slots button {
+  min-height: 42px;
+  border: 1px solid var(--sp-line);
+  border-radius: 11px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.slotpicker-slots button:hover:not(:disabled) {
+  border-color: #cfc6ba;
+  background: #fffaf4;
+}
+
+.slotpicker-slots button.is-active {
+  border-color: var(--sp-accent);
+  background: color-mix(in srgb, var(--sp-accent) 10%, white);
+  color: var(--sp-accent);
+  font-weight: 700;
+}
+
+.slotpicker-slots button:disabled,
+.slotpicker-slots button.is-full {
+  background: var(--sp-chip);
+  color: #9a9288;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.slotpicker-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--sp-accent) 10%, white);
+  color: var(--sp-ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.slotpicker-summary[hidden] {
+  display: none;
+}
+
+.slotpicker-summary i {
+  color: var(--sp-accent);
+  font-style: normal;
+}
+
+.slotpicker-msg {
+  margin-top: 10px;
+  font-size: 0.82rem;
+}
+
+.slotpicker-msg.error {
+  color: #9f2d20;
+}
+
+.slotpicker-msg.success {
+  color: var(--sp-accent);
+}

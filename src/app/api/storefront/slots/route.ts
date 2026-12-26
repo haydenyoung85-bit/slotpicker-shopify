@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { corsHeaders } from "@/lib/auth";
-import { getActivePlan } from "@/lib/shopify";
-import { generateSlots } from "@/lib/slots";
-import { getConfig, getSlotCount, resolveShop } from "@/lib/storage";
+import { loadSlots } from "@/lib/slot-query";
 import type { FulfillmentMethod } from "@/lib/types";
 
 export async function OPTIONS() {
@@ -11,7 +9,7 @@ export async function OPTIONS() {
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const shop = resolveShop(url.searchParams.get("shop"));
+  const shop = url.searchParams.get("shop") || "";
   const method = (url.searchParams.get("method") || "pickup") as FulfillmentMethod;
   const date = url.searchParams.get("date") || "";
   const locationId = url.searchParams.get("locationId") || undefined;
@@ -24,44 +22,6 @@ export async function GET(request: Request) {
     );
   }
 
-  const config = await getConfig(shop);
-  const plan =
-    shop.includes("sweet-crust") || !process.env.SHOPIFY_API_KEY
-      ? "growth"
-      : await getActivePlan(shop);
-
-  const preview = generateSlots({
-    config,
-    method,
-    date,
-    plan,
-    bookedByTime: {},
-    zip,
-    locationId,
-  });
-
-  const bookedByTime: Record<string, number> = {};
-  await Promise.all(
-    preview.slots.map(async (slot) => {
-      bookedByTime[slot.time] = await getSlotCount(
-        shop,
-        method,
-        date,
-        slot.time,
-        method === "pickup" ? locationId : undefined,
-      );
-    }),
-  );
-
-  const result = generateSlots({
-    config,
-    method,
-    date,
-    plan,
-    bookedByTime,
-    zip,
-    locationId,
-  });
-
+  const result = await loadSlots({ shop, method, date, locationId, zip });
   return NextResponse.json(result, { headers: corsHeaders() });
 }

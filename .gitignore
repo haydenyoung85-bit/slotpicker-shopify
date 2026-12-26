@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# widget build stamp
+extensions/slotpicker-widget/src/.build-size.txt
