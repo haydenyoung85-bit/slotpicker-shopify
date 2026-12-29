@@ -14,6 +14,12 @@ const compare = [
   { href: "/bird-alternative", label: "Bird" },
 ] as const;
 
+const guides = [
+  { href: "/shopify-local-pickup-date-picker", label: "Pickup date picker" },
+  { href: "/shopify-delivery-time-slot", label: "Delivery time slots" },
+  { href: "/shopify-pickup-scheduling", label: "Pickup scheduling" },
+] as const;
+
 function NavDropdown({
   label,
   items,
@@ -85,6 +91,7 @@ export function SiteHeader() {
         </Link>
         <nav className="sp-nav-desktop" aria-label="Primary">
           <NavDropdown label="Use cases" items={useCases} />
+          <NavDropdown label="Guides" items={guides} />
           <NavDropdown label="Compare" items={compare} />
           <Link href="/#pricing" className="sp-nav-link">
             Pricing
@@ -138,6 +145,12 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <p className="sp-drawer-label">Guides</p>
+          {guides.map((item) => (
+            <Link key={item.href} href={item.href} onClick={() => setDrawerOpen(false)}>
+              {item.label}
+            </Link>
+          ))}
           <p className="sp-drawer-label">Compare</p>
           {compare.map((item) => (
             <Link key={item.href} href={item.href} onClick={() => setDrawerOpen(false)}>
@@ -177,6 +190,16 @@ export function SiteFooter() {
           <h2>Use cases</h2>
           <nav aria-label="Use cases" className="mt-1 grid">
             {useCases.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div>
+          <h2>Guides</h2>
+          <nav aria-label="Guides" className="mt-1 grid">
+            {guides.map((item) => (
               <Link key={item.href} href={item.href}>
                 {item.label}
               </Link>

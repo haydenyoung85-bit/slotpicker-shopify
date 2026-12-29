@@ -10,6 +10,9 @@ const pages: Array<{
   { path: "/shopify-bakery-pickup", changeFrequency: "weekly", priority: 0.9 },
   { path: "/shopify-florist-delivery", changeFrequency: "weekly", priority: 0.9 },
   { path: "/shopify-meal-prep-delivery", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/shopify-local-pickup-date-picker", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/shopify-delivery-time-slot", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/shopify-pickup-scheduling", changeFrequency: "weekly", priority: 0.9 },
   { path: "/bird-alternative", changeFrequency: "weekly", priority: 0.9 },
   { path: "/zapiet-alternative", changeFrequency: "weekly", priority: 0.8 },
   { path: "/demo", changeFrequency: "monthly", priority: 0.7 },
@@ -19,7 +22,7 @@ const pages: Array<{
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date("2026-12-26");
+  const lastModified = new Date("2026-12-29");
   return pages.map((page) => ({
     url: page.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${page.path}`,
     lastModified,
