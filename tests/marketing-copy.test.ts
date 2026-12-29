@@ -12,6 +12,9 @@ const marketingFiles = [
   "src/app/shopify-bakery-pickup/page.tsx",
   "src/app/shopify-florist-delivery/page.tsx",
   "src/app/shopify-meal-prep-delivery/page.tsx",
+  "src/app/shopify-local-pickup-date-picker/page.tsx",
+  "src/app/shopify-delivery-time-slot/page.tsx",
+  "src/app/shopify-pickup-scheduling/page.tsx",
   "src/app/support/page.tsx",
   "src/app/demo/page.tsx",
   "src/app/privacy/page.tsx",
@@ -45,9 +48,22 @@ describe("marketing copy", () => {
     const bakery = read("src/app/shopify-bakery-pickup/page.tsx");
     const florist = read("src/app/shopify-florist-delivery/page.tsx");
     const mealPrep = read("src/app/shopify-meal-prep-delivery/page.tsx");
+    const pickupDate = read("src/app/shopify-local-pickup-date-picker/page.tsx");
+    const deliverySlot = read("src/app/shopify-delivery-time-slot/page.tsx");
+    const pickupScheduling = read("src/app/shopify-pickup-scheduling/page.tsx");
     const zapiet = read("src/app/zapiet-alternative/page.tsx");
 
-    for (const text of [home, bird, bakery, florist, mealPrep, zapiet]) {
+    for (const text of [
+      home,
+      bird,
+      bakery,
+      florist,
+      mealPrep,
+      pickupDate,
+      deliverySlot,
+      pickupScheduling,
+      zapiet,
+    ]) {
       expect(text).toContain("14-day free trial");
       expect(text).toContain("$9.99/mo");
       expect(text).toContain("$19.99/mo");
@@ -67,6 +83,15 @@ describe("marketing copy", () => {
     expect(read("src/app/shopify-meal-prep-delivery/page.tsx")).toContain(
       "Shopify Meal Prep Pickup & Delivery Date Picker | SlotPicker",
     );
+    expect(read("src/app/shopify-local-pickup-date-picker/page.tsx")).toContain(
+      "Shopify Local Pickup Date Picker for Your Cart | SlotPicker",
+    );
+    expect(read("src/app/shopify-delivery-time-slot/page.tsx")).toContain(
+      "Shopify Delivery Time Slot Picker for Local Delivery",
+    );
+    expect(read("src/app/shopify-pickup-scheduling/page.tsx")).toContain(
+      "Shopify Pickup Scheduling for Your Store | SlotPicker",
+    );
 
     const home = read("src/app/page.tsx");
     expect(home).toContain("7-day");
@@ -83,6 +108,9 @@ describe("marketing copy", () => {
     expect(sitemap).toContain("/shopify-bakery-pickup");
     expect(sitemap).toContain("/shopify-florist-delivery");
     expect(sitemap).toContain("/shopify-meal-prep-delivery");
+    expect(sitemap).toContain("/shopify-local-pickup-date-picker");
+    expect(sitemap).toContain("/shopify-delivery-time-slot");
+    expect(sitemap).toContain("/shopify-pickup-scheduling");
     expect(sitemap).toContain("/zapiet-alternative");
     expect(sitemap).toContain("/demo");
     expect(sitemap).toContain("/support");
